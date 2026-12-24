@@ -1,0 +1,24 @@
+'==============================================
+' STEELWT STEEL BAR WEIGHT  GB1499.2 14/16
+' CIVIL MATERIALS  钢筋理论质量
+' G=0.00617*d*d (kg/m)
+' 批量 W=G*L*N
+' d^2 用 D*D, 不用 ^
+'==============================================
+Lbl 0
+"1=PER M 2=BATCH"?→M
+"d mm"?→A
+"STEP01 G=0.00617*d^2"◢
+0.00617*A*A→B
+Int(1000*B+0.5)/1000→B
+"G=":B:" kg/m"◢
+If M=2
+Then
+"STEP02 W=G*L*N"◢
+"L m"?→C
+"N bars"?→D
+B*C*D→E
+Int(100*E+0.5)/100→E
+"W=":E:" kg"◢
+IfEnd
+Goto 0

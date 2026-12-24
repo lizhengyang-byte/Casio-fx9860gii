@@ -1,0 +1,40 @@
+'==============================================
+' COMPFAC  COMPOUND FACTORS  第1章 复利系数
+' ENGINEERING ECONOMICS
+' INPUT: i (decimal), n (years)
+' 计算表: F/P P/F F/A A/F P/A A/P
+' (1+i)^n 用 Lbl 循环乘法, 不用 ^
+' i=0 非法; n>=1
+'==============================================
+Lbl 0
+"i (decimal)"?→A
+"n (years)"?→B
+1+A→C
+1→D
+0→E
+Lbl 1
+D*C→D
+E+1→E
+If E<B
+Then Goto 1
+IfEnd
+D→F
+1/D→G
+(D-1)/A→H
+A/(D-1)→I
+(D-1)/(A*D)→J
+A*D/(D-1)→K
+Int(10000*F+0.5)/10000→F
+Int(10000*G+0.5)/10000→G
+Int(10000*H+0.5)/10000→H
+Int(10000*I+0.5)/10000→I
+Int(10000*J+0.5)/10000→J
+Int(10000*K+0.5)/10000→K
+"F/P=(1+i)^n=":F◢
+"P/F=1/(1+i)^n=":G◢
+"F/A=((1+i)^n-1)/i=":H◢
+"A/F=i/((1+i)^n-1)=":I◢
+"P/A=(F/A)*(P/F)=":J◢
+"A/P=i(1+i)^n/":K◢
+"((1+i)^n-1)=":K◢
+Goto 0

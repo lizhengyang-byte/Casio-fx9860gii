@@ -1,0 +1,34 @@
+'==============================================
+' SOIL CLASSIFICATION  GB/T 50145 (simplified)
+' SOIL MECHANICS
+' Step1: fines content P0.075%
+' >50% fine soil: input Ip -> clay/silty clay/silt
+' <=50% coarse: input gravel P2% -> gravel/sand
+' A=P075 B=Ip or P2
+'==============================================
+Lbl 0
+"FINES P0.075%"?→A
+If A>50
+Then
+"PLASTIC INDEX Ip%"?→B
+If B>17
+Then
+"FINE: CLAY"◢
+Else
+If B>10
+Then
+"FINE: SILTY CLAY"◢
+Else
+"FINE: SILT"◢
+IfEnd
+IfEnd
+Else
+"GRAVEL P2%"?→B
+If B>0.5*(100-A)
+Then
+"COARSE: GRAVEL"◢
+Else
+"COARSE: SAND"◢
+IfEnd
+IfEnd
+Goto 0

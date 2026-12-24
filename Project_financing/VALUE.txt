@@ -1,0 +1,125 @@
+'==============================================
+' VALUE  VALUE ENGINEERING  第4章 价值工程
+' ENGINEERING ECONOMICS
+' 部件数 N<=5
+' FI=Fi/SUM(F)  CI=Ci/SUM(C)
+' VI=FI/CI   VI<1 重点改进
+' 目标成本 TCi=FI*TC
+' 计算表: 每部件 FI CI VI
+'==============================================
+Lbl 0
+"parts N<=5"?→N
+0→S
+0→T
+1→P
+Lbl 1
+"F score"?→Q
+"Cost C"?→R
+S+Q→S
+T+R→T
+If P=1
+Then
+Q→A
+R→G
+IfEnd
+If P=2
+Then
+Q→B
+R→H
+IfEnd
+If P=3
+Then
+Q→C
+R→I
+IfEnd
+If P=4
+Then
+Q→D
+R→J
+IfEnd
+If P=5
+Then
+Q→E
+R→K
+IfEnd
+P+1→P
+If P≤N
+Then Goto 1
+IfEnd
+"SUM F=":S◢
+"SUM C=":T◢
+0→P
+Lbl 2
+P+1→P
+If P=1
+Then
+A→Q
+G→R
+IfEnd
+If P=2
+Then
+B→Q
+H→R
+IfEnd
+If P=3
+Then
+C→Q
+I→R
+IfEnd
+If P=4
+Then
+D→Q
+J→R
+IfEnd
+If P=5
+Then
+E→Q
+K→R
+IfEnd
+Q/S→U
+R/T→V
+U/V→W
+Int(1000*U+0.5)/1000→U
+Int(1000*V+0.5)/1000→V
+Int(1000*W+0.5)/1000→W
+"TABLE ROW:"◢
+"PART=":P◢
+"FI=":U◢
+"CI=":V◢
+"VI=FI/CI=":W◢
+If W<1
+Then "VI<1 IMPROVE"◢
+IfEnd
+If P<N
+Then Goto 2
+IfEnd
+"TC target"?→X
+If X>0
+Then
+0→P
+Lbl 3
+P+1→P
+If P=1
+Then A→Q
+IfEnd
+If P=2
+Then B→Q
+IfEnd
+If P=3
+Then C→Q
+IfEnd
+If P=4
+Then D→Q
+IfEnd
+If P=5
+Then E→Q
+IfEnd
+Q/S*X→Y
+Int(100*Y+0.5)/100→Y
+"PART=":P◢
+"TCi=FI*TC=":Y◢
+If P<N
+Then Goto 3
+IfEnd
+IfEnd
+Goto 0

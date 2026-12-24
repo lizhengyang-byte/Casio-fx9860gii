@@ -1,0 +1,61 @@
+'==============================================
+' SCHEME  SCHEME COMPARE  第4章 方案比选
+' ENGINEERING ECONOMICS
+' 1=NPV 比选: 大者优
+' 2=差额内部收益率 dIRR:
+'   dIRR=i1+dNPV1(i2-i1)/(dNPV1-dNPV2)
+'   dIRR>=ic 取投资大的方案
+' 3=费用现值 PC=I0+C(P/A,i,n)
+'   费用小者优
+'==============================================
+Lbl 0
+"1=NPV 2=dIRR 3=PC"?→M
+If M=1
+Then
+"NPVA"?→A
+"NPVB"?→B
+If A>B
+Then "A BETTER"◢
+Else
+"B BETTER"◢
+IfEnd
+IfEnd
+If M=2
+Then
+"i1"?→A
+"dNPV1>0"?→B
+"i2"?→C
+"dNPV2<0"?→D
+A+(C-A)*B/(B-D)→E
+Int(10000*E+0.5)/10000→E
+"dIRR=":E◢
+"ic benchmark"?→F
+If E≥F
+Then "dIRR>=ic BIG INV"◢
+Else
+"dIRR<ic SMALL INV"◢
+IfEnd
+IfEnd
+If M=3
+Then
+"I0 invest"?→A
+"cost/yr"?→B
+"i (decimal)"?→C
+"n years"?→D
+1+C→E
+1→F
+0→G
+Lbl 1
+F*E→F
+G+1→G
+If G<D
+Then Goto 1
+IfEnd
+(F-1)/(C*F)→H
+Int(10000*H+0.5)/10000→H
+"P/A=":H◢
+A+B*H→I
+Int(100*I+0.5)/100→I
+"PC=I0+C(P/A)=":I◢
+IfEnd
+Goto 0

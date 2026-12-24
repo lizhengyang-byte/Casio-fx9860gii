@@ -1,0 +1,68 @@
+'==============================================
+' ANNUITY  EQUAL SERIES  第1章 等额系列
+' ENGINEERING ECONOMICS
+' 1=F/A: F=A(F/A,i,n)
+' 2=A/F: A=F(A/F,i,n)
+' 3=P/A: P=A(P/A,i,n)
+' 4=A/P: A=P(A/P,i,n)
+' 系数由循环乘法算出, 不查表
+'==============================================
+Lbl 0
+"1=F/A 2=A/F"?→M
+"3=P/A 4=A/P"?→N
+If M=1
+Then 1→O
+IfEnd
+If M=2
+Then 2→O
+IfEnd
+If M=3
+Then 3→O
+IfEnd
+If M=4
+Then 4→O
+IfEnd
+"i (decimal)"?→A
+"n (years)"?→B
+1+A→C
+1→D
+0→E
+Lbl 1
+D*C→D
+E+1→E
+If E<B
+Then Goto 1
+IfEnd
+(D-1)/A→H
+A/(D-1)→I
+(D-1)/(A*D)→J
+A*D/(D-1)→K
+If O=1
+Then
+"A annuity"?→F
+F*H→G
+Int(100*G+0.5)/100→G
+"F=A(F/A,i,n)=":G◢
+IfEnd
+If O=2
+Then
+"F future"?→F
+F*I→G
+Int(100*G+0.5)/100→G
+"A=F(A/F,i,n)=":G◢
+IfEnd
+If O=3
+Then
+"A annuity"?→F
+F*J→G
+Int(100*G+0.5)/100→G
+"P=A(P/A,i,n)=":G◢
+IfEnd
+If O=4
+Then
+"P present"?→F
+F*K→G
+Int(100*G+0.5)/100→G
+"A=P(A/P,i,n)=":G◢
+IfEnd
+Goto 0

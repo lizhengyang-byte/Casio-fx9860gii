@@ -1,0 +1,35 @@
+'==============================================
+' FOOTING  第6章 基础底面尺寸+下卧层验算
+' SOIL MECHANICS
+' 1=底面尺寸: A=Fk/(fa-gamma*d), b=A/l
+'   gamma为基础及回填土平均重度(通常20)
+' 2=下卧层验算: pz+pcz<=faz
+'==============================================
+Lbl 0
+"1=SIZE 2=CHECK"?→M
+If M=1
+Then
+"Fk kN"?→A
+"fa kPa"?→B
+"gamma kN/m3"?→C
+"depth m"?→D
+A/(B-C*D)→E
+"A m2=":E◢
+"length l m"?→L
+E/L→F
+"width b m=":F◢
+IfEnd
+If M=2
+Then
+"pz kPa"?→A
+"pcz kPa"?→B
+"faz kPa"?→C
+A+B→D
+If D≤C
+Then
+"OK"◢
+Else
+"NOT OK"◢
+IfEnd
+IfEnd
+Goto 0

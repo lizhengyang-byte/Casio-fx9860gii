@@ -1,0 +1,41 @@
+'==============================================
+' NOMRATE  NOMINAL/EFFECTIVE  第1章 利率
+' ENGINEERING ECONOMICS
+' 1=离散计息: i=(1+r/m)^m-1
+'   (1+r/m)^m 循环乘法, 不用 ^
+' 2=连续计息: i=e^r-1
+'   e^r 用计算器 e^ 键算好输入
+'==============================================
+Lbl 0
+"1=DISCRETE 2=CONT"?→M
+If M=1
+Then
+"r% nominal"?→A
+"m per year"?→B
+1+A/(B*100)→C
+1→D
+0→E
+Lbl 1
+D*C→D
+E+1→E
+If E<B
+Then Goto 1
+IfEnd
+D-1→F
+Int(10000*F+0.5)/10000→F
+"i=(1+r/m)^m-1=":F◢
+F*100→G
+Int(100*G+0.5)/100→G
+"i%=":G◢
+IfEnd
+If M=2
+Then
+"e^r (calc e^ key)"?→A
+A-1→F
+Int(10000*F+0.5)/10000→F
+"i=e^r-1=":F◢
+F*100→G
+Int(100*G+0.5)/100→G
+"i%=":G◢
+IfEnd
+Goto 0

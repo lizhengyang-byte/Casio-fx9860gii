@@ -1,0 +1,86 @@
+'==============================================
+' MATPROP  MATERIAL PROPERTIES  03/16
+' CIVIL MATERIALS  材料性质换算
+' 1=密度/表观/堆积 + 孔隙率/空隙率
+' 2=吸水率(质量/体积) + 软化系数
+' 3=含水率
+' 单位: 质量 g / 体积 cm3 / 强度 MPa
+'==============================================
+Lbl 0
+"1=DENS 2=ABSORB"?→M
+"3=WATER CONT"?→N
+If M=1
+Then 1→O
+IfEnd
+If M=2
+Then 2→O
+IfEnd
+If M=3
+Then 3→O
+IfEnd
+If O=1
+Then
+"STEP01 RHO=m/V"◢
+"m(g) dry"?→A
+"V(cm3) solid"?→B
+A/B→C
+Int(100*C+0.5)/100→C
+"RHO=":C:" g/cm3"◢
+"STEP02 RHO0=m/V0"◢
+"V0(cm3) natural"?→D
+A/D→E
+Int(100*E+0.5)/100→E
+"RHO0=":E:" g/cm3"◢
+"STEP03 RHO0'=m'/V0'"◢
+"m'(g) pile"?→F
+"V0'(cm3) pile"?→G
+F/G→H
+Int(100*H+0.5)/100→H
+"RHO0'=":H:" g/cm3"◢
+"STEP04 P=(1-RHO0/RHO)"◢
+(1-E/C)*100→I
+Int(10*I+0.5)/10→I
+"P %=":I◢
+"STEP05 P'=(1-RHO0'/"◢
+"RHO0)*100"◢
+(1-H/E)*100→J
+Int(10*J+0.5)/10→J
+"P' %=":J◢
+IfEnd
+If O=2
+Then
+"STEP01 Wm=(mWET-mDRY)"◢
+"/mDRY*100"◢
+"m dry(g)"?→A
+"m wet(g)"?→B
+(B-A)/A*100→C
+Int(10*C+0.5)/10→C
+"Wm %=":C◢
+"STEP02 Wv=Wm*RHO0"◢
+"RHO0(g/cm3)"?→D
+C/100*D→E
+Int(10*E+0.5)/10→E
+"Wv %=":E◢
+"STEP03 Kp=fSAT/fDRY"◢
+"f sat MPa"?→F
+"f dry MPa"?→G
+F/G→H
+Int(100*H+0.5)/100→H
+"Kp=":H◢
+If H>0.85
+Then "Kp>0.85 WATER-RES"◢
+Else
+"Kp<=0.85 NOT RES."◢
+IfEnd
+IfEnd
+If O=3
+Then
+"STEP01 W=(mWET-mDRY)"◢
+"/mDRY*100"◢
+"m wet(g)"?→A
+"m dry(g)"?→B
+(A-B)/B*100→C
+Int(10*C+0.5)/10→C
+"W %=":C◢
+IfEnd
+Goto 0

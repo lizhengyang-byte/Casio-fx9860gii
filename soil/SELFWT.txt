@@ -1,0 +1,22 @@
+'==============================================
+' SELF-WEIGHT STRESS  第2章 自重应力
+' SOIL MECHANICS
+' 成层土自重应力: sigma_cz = sum(gamma_i*h_i)
+' 地下水位以下请用浮重度 gamma'=gamma_sat-10
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"LAYERS N"?→N
+0→S
+0→I
+Lbl 1
+"GAMMA kN/m3"?→G
+"H m"?→H
+S+G*H→S
+I+1→I
+If I<N
+Then
+Goto 1
+IfEnd
+"SIGMA cz kPa=":S◢
+Goto 0

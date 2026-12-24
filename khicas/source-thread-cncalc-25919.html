@@ -1,0 +1,272 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="renderer" content="webkit" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<title>GII 系列可用的精简版 KhiCAS - cnCalc计算器论坛 - Powered by Discuz!</title>
+<style type="text/css">
+body 	   {margin: 10px 80px;}
+body,table {font-size: 12px/1.5; font-family: Tahoma,Helvetica,'Microsoft Yahei',sans-serif;}
+h1 { font-size: 24px; margin-bottom: 20px; color: #999; }
+</style>
+<script src="static/js/common.js?crN" type="text/javascript"></script>
+<script src="static/js/forum_viewthread.js?crN" type="text/javascript"></script>
+<script type="text/javascript">var STYLEID = '1', STATICURL = 'static/', IMGDIR = 'static/image/common', VERHASH = 'crN', charset = 'utf-8', discuz_uid = '0', cookiepre = 'c2MnH_2132_', cookiedomain = '', cookiepath = '/', showusercard = '1', attackevasive = '0', disallowfloat = 'login|newthread|usergroups', creditnotice = '', defaultstyle = '', REPORTURL = 'aHR0cHM6Ly93d3cuY25jYWxjLm9yZy9mb3J1bS5waHA/YWN0aW9uPXByaW50YWJsZSZtb2Q9dmlld3RocmVhZCZ0aWQ9MjU5MTk=', SITEURL = 'https://www.cncalc.org/', JSPATH = 'static/js/';</script>
+</head>
+
+<body>
+<h1>cnCalc计算器论坛</h1>
+<b>标题: </b>GII 系列可用的精简版 KhiCAS <b><a href="###" onclick="this.style.visibility='hidden';window.print();this.style.visibility='visible'">[打印本页]</a></b><br />
+<script type="text/javascript">var zoomstatus = 0;var aimgcount = new Array();</script><hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-23 03:55<br />
+<b>标题: </b>GII 系列可用的精简版 KhiCAS<br />基于 <a href="https://www-fourier.univ-grenoble-alpes.fr/~parisse/casio/khicasioen.html" target="_blank">https://www-fourier.univ-grenobl ... sio/khicasioen.html</a> 的 fx-9750GIII 精简版本进一步精简而来。由 GPT-5.5 和 Opus 4.8 合作 100% Vibe Coding 而成。<br />
+<br />
+
+<ignore_js_op>
+
+<img style="cursor:pointer" id="aimg_25519" aid="25519" src="static/image/common/none.gif" onclick="zoom(this, this.getAttribute('zoomfile'), 0, 0, '0')" zoomfile="data/attachment/forum/202606/23/033822fwvyyhmquxchmmlu.jpeg" file="data/attachment/forum/202606/23/033822fwvyyhmquxchmmlu.jpeg.thumb.jpg" inpost="1" onmouseover="showMenu({'ctrlid':this.id,'pos':'12'})" />
+
+<div class="tip tip_4 aimg_tip" id="aimg_25519_menu" style="position: absolute; display: none" disautofocus="true">
+<div class="xs0">
+<p><strong>IMG_6493.jpeg</strong> <em class="xg1">(1.73 MB, 下载次数: 4)</em></p>
+<p>
+<a href="https://www.cncalc.org/forum.php?mod=attachment&amp;aid=MjU1MTl8ZGI5YzExZTJ8MTc5Nzc2NDYwMHwwfDI1OTE5&amp;nothumb=yes" target="_blank">下载附件</a>
+
+</p>
+
+<p class="xg1 y">2026-6-23 03:38 上传</p>
+
+</div>
+<div class="tip_horn"></div>
+</div>
+
+</ignore_js_op>
+<br />
+<br />
+GII 的 ADD-IN 大小上限是 1472 KiB。这个精简版本非常极限，装完机内存储就剩大概 2 KiB 空间。当然，毕竟是 Vibe 的，可能还有优化空间。<br />
+<br />
+- 删除了所有绘图、概率/统计函数（如 binomial）、数论函数（如 isprime）。移除了脚本编程功能。移除了 2D 公式编辑器。移除了 RTC 相关代码。<br />
+<br />
+- 删除了几个矩阵分解函数（QR 分解、LU 分解、cholesky 分解）。<br />
+<br />
+- 删除了 rsolve 递推方程求解器和傅里叶级数。保留了 desolve 微分方程求解器。不知道是不是应该反过来保留 rsolve 删 desolve。<br />
+<br />
+- 保留了绝大部分代数、微积分（包括微分方程求解）、复数、矩阵计算相关的函数。计算模式锁定在弧度制，不过可以切换复数表示。<br />
+<br />
+- 优化了部分 UI/UX，ALPHA 键默认进入小写输入模式（KhiCAS 的函数都是小写的）。移除了显示时间的 status bar（RTC 也移除了）。<br />
+<br />
+- 修复了部分可能导致程序崩溃的 bug。<br />
+<br />
+- 测试了 SH3 的版本，手头没有 SH4（USB POWER GRAPHIC II）的机器。9860G / G SLIM 可能也能用。<br />
+<br />
+
+<ignore_js_op>
+
+<img src="static/image/filetype/unknown.gif" border="0" class="vm" alt="" />
+<span style="white-space: nowrap" id="attach_25520" onmouseover="showMenu({'ctrlid':this.id,'pos':'12'})">
+
+<a href="https://www.cncalc.org/forum.php?mod=attachment&amp;aid=MjU1MjB8MmZlMzMzOTN8MTc5Nzc2NDYwMHwwfDI1OTE5" target="_blank">KHICAS-fx9860GII-SH3.G1A</a>
+
+<em class="xg1">(1.43 MB, 下载次数: 34)</em>
+</span>
+<div class="tip tip_4" id="attach_25520_menu" style="position: absolute; display: none" disautofocus="true">
+<div class="tip_c xs0">
+<div class="y">2026-6-23 03:42 上传</div>
+点击文件名下载附件
+
+</div>
+<div class="tip_horn"></div>
+</div>
+
+</ignore_js_op>
+<br />
+<br />
+
+<ignore_js_op>
+
+<img src="static/image/filetype/unknown.gif" border="0" class="vm" alt="" />
+<span style="white-space: nowrap" id="attach_25521" onmouseover="showMenu({'ctrlid':this.id,'pos':'12'})">
+
+<a href="https://www.cncalc.org/forum.php?mod=attachment&amp;aid=MjU1MjF8MTYwOTY5OTJ8MTc5Nzc2NDYwMHwwfDI1OTE5" target="_blank">KHICAS-fx9860GII-SH4.G1A</a>
+
+<em class="xg1">(1.44 MB, 下载次数: 25)</em>
+</span>
+<div class="tip tip_4" id="attach_25521_menu" style="position: absolute; display: none" disautofocus="true">
+<div class="tip_c xs0">
+<div class="y">2026-6-23 03:42 上传</div>
+点击文件名下载附件
+
+</div>
+<div class="tip_horn"></div>
+</div>
+
+</ignore_js_op>
+<br />
+<br />
+
+<ignore_js_op>
+
+<img src="static/image/filetype/zip.gif" border="0" class="vm" alt="" />
+<span style="white-space: nowrap" id="attach_25522" onmouseover="showMenu({'ctrlid':this.id,'pos':'12'})">
+
+<a href="https://www.cncalc.org/forum.php?mod=attachment&amp;aid=MjU1MjJ8MGRhYWE0YjZ8MTc5Nzc2NDYwMHwwfDI1OTE5" target="_blank">khicas-fx9860gii-lite.7z</a>
+
+<em class="xg1">(10.3 MB, 下载次数: 34)</em>
+</span>
+<div class="tip tip_4" id="attach_25522_menu" style="position: absolute; display: none" disautofocus="true">
+<div class="tip_c xs0">
+<div class="y">2026-6-23 03:55 上传</div>
+点击文件名下载附件
+
+</div>
+<div class="tip_horn"></div>
+</div>
+
+</ignore_js_op>
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<br />
+<script type="text/javascript" reload="1">
+aimgcount[292756] = ['25519'];
+attachimggroup(292756);
+new lazyload();
+</script>
+<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>艾哈迪利&nbsp; &nbsp; <b>时间: </b>2026-6-23 07:09<br />
+我试试SH4能不能用，感觉有点大删特删了，也是没办法，我认为desolve比rsolve有用<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>craneriv&nbsp; &nbsp; <b>时间: </b>2026-6-23 13:15<br />
+楼主，我的G2SD是SH4，装进去图标是空白，打开就死机，咋回事<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>starise&nbsp; &nbsp; <b>时间: </b>2026-6-23 13:16<br />
+g3可用吗<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-23 14:25<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292770&amp;ptid=25919" target="_blank"><font color="#999999">craneriv 发表于 2026-6-23 13:15</font></a></font><br />
+楼主，我的G2SD是SH4，装进去图标是空白，打开就死机，咋回事</blockquote></div><br />
+试试 SH3 的？空白图标是正常的。<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-23 14:25<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292771&amp;ptid=25919" target="_blank"><font color="#999999">starise 发表于 2026-6-23 13:16</font></a></font><br />
+g3可用吗</blockquote></div><br />
+GIII 直接有官方版本啊<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>火成岩赏水丹&nbsp; &nbsp; <b>时间: </b>2026-6-23 19:36<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292760&amp;ptid=25919" target="_blank"><font color="#999999">艾哈迪利 发表于 2026-6-23 07:09</font></a></font><br />
+我试试SH4能不能用，感觉有点大删特删了，也是没办法，我认为desolve比rsolve有用 ...</blockquote></div><br />
+不懂就问khicas是啥<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>starise&nbsp; &nbsp; <b>时间: </b>2026-6-24 13:13<br />
+<div class="quote"><blockquote><font color="#999999">朔雪X忆 发表于 2026-6-23 14:25</font><br />
+<font color="#999999">GIII 直接有官方版本啊</font></blockquote></div><br />
+我知道，但是也可以将其看成省了0.5mb的g3版本<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-24 13:28<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292803&amp;ptid=25919" target="_blank"><font color="#999999">starise 发表于 2026-6-24 13:13</font></a></font><br />
+我知道，但是也可以将其看成省了0.5mb的g3版本</blockquote></div><br />
+哦哦，我没有 GIII 设备，不知道能不能直接跑 SH3 版本的？<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-24 13:29<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292770&amp;ptid=25919" target="_blank"><font color="#999999">craneriv 发表于 2026-6-23 13:15</font></a></font><br />
+楼主，我的G2SD是SH4，装进去图标是空白，打开就死机，咋回事</blockquote></div><br />
+具体现象是什么？有 System ERROR 吗？<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-24 13:41<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292770&amp;ptid=25919" target="_blank"><font color="#999999">craneriv 发表于 2026-6-23 13:15</font></a></font><br />
+楼主，我的G2SD是SH4，装进去图标是空白，打开就死机，咋回事</blockquote></div><br />
+
+<ignore_js_op>
+
+<img src="static/image/filetype/unknown.gif" border="0" class="vm" alt="" />
+<span style="white-space: nowrap" id="attach_25533" onmouseover="showMenu({'ctrlid':this.id,'pos':'12'})">
+
+<a href="https://www.cncalc.org/forum.php?mod=attachment&amp;aid=MjU1MzN8ZjEyZjYwMWZ8MTc5Nzc2NDYwMHwwfDI1OTE5" target="_blank">KHICAS-fx9860GII-SH4.G1A</a>
+
+<em class="xg1">(1.43 MB, 下载次数: 15)</em>
+</span>
+<div class="tip tip_4" id="attach_25533_menu" style="position: absolute; display: none" disautofocus="true">
+<div class="tip_c xs0">
+<div class="y">2026-6-24 13:41 上传</div>
+点击文件名下载附件
+
+</div>
+<div class="tip_horn"></div>
+</div>
+
+</ignore_js_op>
+<br />
+<br />
+<br />
+试试这个？<br />
+<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>hikari.uiharu&nbsp; &nbsp; <b>时间: </b>2026-6-24 14:32<br />
+Vibe好啊，这AI得用（赞赏<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>craneriv&nbsp; &nbsp; <b>时间: </b>2026-6-24 20:58<br />
+<i class="pstatus"> 本帖最后由 craneriv 于 2026-6-24 21:22 编辑 </i><br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292772&amp;ptid=25919" target="_blank"><font color="#999999">朔雪X忆 发表于 2026-6-23 14:25</font></a></font><br />
+试试 SH3 的？空白图标是正常的。</blockquote></div><br />
+SH4版打开就跳System ERROR<br />
+SH3也试了，不报错但一直白屏，只显示右上角小方块<br />
+<br />
+后来发的仍然不能运行，卡在主菜单界面，也是显示右上角小方块<br />
+<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>艾哈迪利&nbsp; &nbsp; <b>时间: </b>2026-6-25 06:59<br />
+实测SH4版本的9750GII用不了，两个版本都用不了<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-25 08:12<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292814&amp;ptid=25919" target="_blank"><font color="#999999">craneriv 发表于 2026-6-24 20:58</font></a></font><br />
+SH4版打开就跳System ERROR<br />
+SH3也试了，不报错但一直白屏，只显示右上角小方块</blockquote></div><br />
+System ERROR 具体内容能发一下吗？<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>craneriv&nbsp; &nbsp; <b>时间: </b>2026-6-25 08:20<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292832&amp;ptid=25919" target="_blank"><font color="#999999">朔雪X忆 发表于 2026-6-25 08:12</font></a></font><br />
+System ERROR 具体内容能发一下吗？</blockquote></div><br />
+TARGET=FFFF03FF<br />
+PC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;=00453AB8<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-6-25 12:23<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292833&amp;ptid=25919" target="_blank"><font color="#999999">craneriv 发表于 2026-6-25 08:20</font></a></font><br />
+TARGET=FFFF03FF<br />
+PC&nbsp; &nbsp;&nbsp; &nbsp;&nbsp;&nbsp;=00453AB8</blockquote></div><br />
+
+<ignore_js_op>
+
+<img src="static/image/filetype/unknown.gif" border="0" class="vm" alt="" />
+<span style="white-space: nowrap" id="attach_25534" onmouseover="showMenu({'ctrlid':this.id,'pos':'12'})">
+
+<a href="https://www.cncalc.org/forum.php?mod=attachment&amp;aid=MjU1MzR8MTQxZTExNjB8MTc5Nzc2NDYwMHwwfDI1OTE5" target="_blank">KHICAS-fx9860GII-SH4.G1A</a>
+
+<em class="xg1">(1.43 MB, 下载次数: 22)</em>
+</span>
+<div class="tip tip_4" id="attach_25534_menu" style="position: absolute; display: none" disautofocus="true">
+<div class="tip_c xs0">
+<div class="y">2026-6-25 12:31 上传</div>
+点击文件名下载附件
+
+</div>
+<div class="tip_horn"></div>
+</div>
+
+</ignore_js_op>
+<br />
+<br />
+AI 又改了一下（可能还是会有问题，SDK 不一样啊<br />
+<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>craneriv&nbsp; &nbsp; <b>时间: </b>2026-6-25 14:01<br />
+<i class="pstatus"> 本帖最后由 craneriv 于 2026-6-25 14:02 编辑 </i><br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=292841&amp;ptid=25919" target="_blank"><font color="#999999">朔雪X忆 发表于 2026-6-25 12:23</font></a></font><br />
+AI 又改了一下（可能还是会有问题，SDK 不一样啊</blockquote></div><br />
+啊~~运行不了，卡在主界面了... ...<br />
+SDK的问题确实难以解决<br />
+<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>BCX74687&nbsp; &nbsp; <b>时间: </b>2026-7-20 10:17<br />
+话说大佬能不能给CG20做一个和CG50那个KhiCAS相当的CAS，cg20单文件版太逊了<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>craneriv&nbsp; &nbsp; <b>时间: </b>2026-9-10 07:46<br />
+所以楼主弃坑了<hr noshade size="2" width="100%" color="#808080">
+<b>作者: </b>朔雪X忆&nbsp; &nbsp; <b>时间: </b>2026-9-10 07:52<br />
+<div class="quote"><blockquote><font size="2"><a href="https://www.cncalc.org/forum.php?mod=redirect&amp;goto=findpost&amp;pid=295171&amp;ptid=25919" target="_blank"><font color="#999999">craneriv 发表于 2026-9-10 07:46</font></a></font><br />
+所以楼主弃坑了</blockquote></div><br />
+技术限制，SH4 似乎有一个坑，导致可用 RAM 远小于 SH3
+<br /><br /><br /><br /><hr noshade size="2" width="100%" color="#CDCDCD">
+<table cellspacing="0" cellpadding="0" border="0" width="95%" align="center" style="font-size: 0.83em; font-family: Tahoma,Helvetica,sans-serif">
+<tr><td>欢迎光临 cnCalc计算器论坛 (https://www.cncalc.org/)</td>
+<td align="right">
+Powered by Discuz! X3.5</td></tr></table>
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6ce28f35dfcae43',t:'MTc5Nzc2NDYwMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6ce28f35dfcae43',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"c9e764c07ff7416e9101d8f59877e93f","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>

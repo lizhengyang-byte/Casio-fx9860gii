@@ -1,0 +1,35 @@
+'==============================================
+' ONEPAY  SINGLE PAYMENT  第1章 一次支付
+' ENGINEERING ECONOMICS
+' 1=F/P: F=P(1+i)^n
+' 2=P/F: P=F/(1+i)^n
+' (1+i)^n 循环乘法, 不用 ^
+'==============================================
+Lbl 0
+"1=F/P 2=P/F"?→M
+"i (decimal)"?→A
+"n (years)"?→B
+1+A→C
+1→D
+0→E
+Lbl 1
+D*C→D
+E+1→E
+If E<B
+Then Goto 1
+IfEnd
+If M=1
+Then
+"P present"?→F
+F*D→G
+Int(100*G+0.5)/100→G
+"F=P(1+i)^n=":G◢
+IfEnd
+If M=2
+Then
+"F future"?→F
+F/D→G
+Int(100*G+0.5)/100→G
+"P=F/(1+i)^n=":G◢
+IfEnd
+Goto 0

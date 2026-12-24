@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang='zh'><head><meta charset='utf-8'>
+<title>砂筛分试验计算书</title><style>
+body{font-family:'Microsoft YaHei',sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#222;line-height:1.7}
+h1{font-size:22px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:18px;margin-top:28px;border-left:4px solid #333;padding-left:8px}
+h3{font-size:16px}
+table{border-collapse:collapse;margin:12px 0;width:100%}
+th,td{border:1px solid #999;padding:6px 8px;text-align:center}
+th{background:#eee}
+.ok{color:#0a6d0a;font-weight:bold}
+.bad{color:#b00;font-weight:bold}
+.formula{background:#f6f6f6;border:1px solid #ddd;padding:10px 14px;margin:10px 0;font-size:16px}
+@media print{body{margin:0}h2{page-break-after:avoid}}
+</style></head><body>
+<h1>砂筛分试验计算书</h1>
+<p>生成时间：2026-12-22 21:41　依据：GB/T 14684、JGJ 52（砂筛分试验例题详解方法）</p>
+<h2>Step01 已知条件与筛分数据</h2>
+<p>砂样总量 M = <b>500.0 g</b>，六档筛余质量：</p>
+<table><tr><th>筛孔(mm)</th><th>4.75</th><th>2.36</th><th>1.18</th><th>0.60</th><th>0.30</th><th>0.15</th></tr>
+<tr><td>筛余 m(g)</td><td>5.0</td><td>100.0</td><td>150.0</td><td>145.0</td><td>80.0</td><td>20.0</td></tr></table>
+<h2>Step02 筛分计算表</h2>
+<p>分计筛余 a% = m/M×100；累计筛余 A% = Σa；通过率 P% = 100-A%</p>
+<table><tr><th>筛孔(mm)</th><th>分计筛余 a(%)</th><th>累计筛余 A(%)</th><th>通过率 P(%)</th></tr>
+<tr><td>4.75</td><td>1.0</td><td>1.0</td><td>99.0</td></tr>
+<tr><td>2.36</td><td>20.0</td><td>21.0</td><td>79.0</td></tr>
+<tr><td>1.18</td><td>30.0</td><td>51.0</td><td>49.0</td></tr>
+<tr><td>0.60</td><td>29.0</td><td>80.0</td><td>20.0</td></tr>
+<tr><td>0.30</td><td>16.0</td><td>96.0</td><td>4.0</td></tr>
+<tr><td>0.15</td><td>4.0</td><td>100.0</td><td>0.0</td></tr>
+</table>
+<h2>Step03 校核</h2>
+<p>Σm = 500.0 g，损失率 L = |M-Σm|/M×100 = 0.00%</p>
+<p class='ok'>判定：0.00% ≤ 1%，筛分损失合格。</p>
+<h2>Step04 细度模数计算</h2>
+<div class='formula'>Mx = [(A<sub>2.36</sub>+A<sub>1.18</sub>+A<sub>0.60</sub>+A<sub>0.30</sub>+A<sub>0.15</sub>) − 5A<sub>4.75</sub>] / (100 − A<sub>4.75</sub>)</div>
+<p>代入：Mx = [(21.0+51.0+80.0+96.0+100.0) − 5×1.0] ÷ (100 − 1.0)</p>
+<p>分子 = 21.0+51.0+80.0+96.0+100.0 − 5.0 = 348.0 − 5.0 = <b>343.0</b></p>
+<p>分母 = 100 − 1.0 = <b>99.0</b></p>
+<p style='font-size:18px'><b>Mx = 343.0 ÷ 99.0 = 3.46</b></p>
+<h2>Step05 粗细分级判定</h2>
+<p>Mx = 3.46 → <b>粗砂</b>（分级表：&lt;0.7 超出范围 / 0.7~1.5 特细砂 / 1.6~2.2 细砂 / 2.3~3.0 中砂 / 3.1~3.7 粗砂 / &gt;3.7 特粗砂）</p>
+<h2>Step06 三区级配评定（按累计筛余 A%）</h2>
+<h3>Ⅰ区</h3><table><tr><th>筛孔(mm)</th><th>累计A(%)</th><th>区间</th><th>超差(%)</th><th>判定</th></tr>
+<tr><td>4.75</td><td>1.0</td><td>0~10</td><td>0</td><td class='ok'>区内</td></tr>
+<tr><td>2.36</td><td>21.0</td><td>5~35</td><td>0</td><td class='ok'>区内</td></tr>
+<tr><td>1.18</td><td>51.0</td><td>35~65</td><td>0</td><td class='ok'>区内</td></tr>
+<tr><td>0.60</td><td>80.0</td><td>71~85</td><td>0</td><td class='ok'>区内</td></tr>
+<tr><td>0.30</td><td>96.0</td><td>80~95</td><td>1.0</td><td class='bad'>超差</td></tr>
+<tr><td>0.15</td><td>100.0</td><td>90~100</td><td>0</td><td class='ok'>区内</td></tr>
+</table>
+<p class='ok'><b>Ⅰ区：合格（超差总和 Σd=1.0% ≤5%）</b></p>
+<h3>Ⅱ区</h3><table><tr><th>筛孔(mm)</th><th>累计A(%)</th><th>区间</th><th>超差(%)</th><th>判定</th></tr>
+<tr><td>4.75</td><td>1.0</td><td>0~10</td><td>0</td><td class='ok'>区内</td></tr>
+<tr><td>2.36</td><td>21.0</td><td>0~25</td><td>0</td><td class='ok'>区内</td></tr>
+<tr><td>1.18</td><td>51.0</td><td>10~50</td><td>1.0</td><td class='bad'>超差</td></tr>
+<tr><td>0.60</td><td>80.0</td><td>41~70</td><td>10.0</td><td class='bad'>超差</td></tr>
+<tr><td>0.30</td><td>96.0</td><td>70~92</td><td>4.0</td><td class='bad'>超差</td></tr>
+<tr><td>0.15</td><td>100.0</td><td>90~100</td><td>0</td><td class='ok'>区内</td></tr>
+</table>
+<p class='bad'><b>Ⅱ区：不合格（4.75mm 或 0.60mm 档超差）</b></p>
+<h3>Ⅲ区</h3><table><tr><th>筛孔(mm)</th><th>累计A(%)</th><th>区间</th><th>超差(%)</th><th>判定</th></tr>
+<tr><td>4.75</td><td>1.0</td><td>0~10</td><td>0</td><td class='ok'>区内</td></tr>
+<tr><td>2.36</td><td>21.0</td><td>0~15</td><td>6.0</td><td class='bad'>超差</td></tr>
+<tr><td>1.18</td><td>51.0</td><td>0~25</td><td>26.0</td><td class='bad'>超差</td></tr>
+<tr><td>0.60</td><td>80.0</td><td>16~40</td><td>40.0</td><td class='bad'>超差</td></tr>
+<tr><td>0.30</td><td>96.0</td><td>55~85</td><td>11.0</td><td class='bad'>超差</td></tr>
+<tr><td>0.15</td><td>100.0</td><td>90~100</td><td>0</td><td class='ok'>区内</td></tr>
+</table>
+<p class='bad'><b>Ⅲ区：不合格（4.75mm 或 0.60mm 档超差）</b></p>
+<h2>Step07 结论</h2>
+<p class='ok'>细度模数 Mx = 3.46，粗砂；级配落入 Ⅰ区，级配合格。</p>
+</body></html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang='zh'><head><meta charset='utf-8'>
+<title>混凝土配合比计算书</title><style>
+body{font-family:'Microsoft YaHei',sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#222;line-height:1.7}
+h1{font-size:22px;border-bottom:2px solid #333;padding-bottom:8px}
+h2{font-size:18px;margin-top:28px;border-left:4px solid #333;padding-left:8px}
+table{border-collapse:collapse;margin:12px 0;width:100%}
+th,td{border:1px solid #999;padding:6px 8px;text-align:center}
+th{background:#eee}
+.formula{background:#f6f6f6;border:1px solid #ddd;padding:10px 14px;margin:10px 0;font-size:16px}
+b{color:#000}
+@media print{body{margin:0}h2{page-break-after:avoid}}
+</style></head><body>
+<h1>混凝土初步配合比设计计算书</h1>
+<p>生成时间：2026-12-22 21:41   依据：JGJ 55（《混凝土配合比设计计算笔记》六步法）</p>
+<h2>已知条件</h2>
+<table>
+<tr><th>项目</th><th>取值</th></tr>
+</table>
+<p>|---|---|</p>
+<table>
+<tr><td>设计强度等级</td><td>C30</td></tr>
+<tr><td>强度标准差 σ</td><td>5 MPa（查表4.24）</td></tr>
+<tr><td>水泥等级 / γc</td><td>42.5 MPa / 1.16（表4.25）</td></tr>
+<tr><td>粗骨料</td><td>碎石，最大粒径 20 mm</td></tr>
+<tr><td>坍落度</td><td>60 mm</td></tr>
+<tr><td>砂率</td><td>查表4.17</td></tr>
+</table>
+<h2>Step01 配置强度</h2>
+<div class='formula'>f_{cu,0}=f_{cu,k}+1.645\sigma</div>
+<p>fcu,0 = 30 + 1.645×5 = <b>38.2 MPa</b></p>
+<h2>Step02 水泥实际强度</h2>
+<div class='formula'>f_{ce}=\gamma_c\cdot f_{ce,g}</div>
+<p>fce = 1.16×42.5 = <b>49.3 MPa</b></p>
+<h2>Step03 水胶比</h2>
+<div class='formula'>W/B=\frac{\alpha_a f_{ce}}{f_{cu,0}+\alpha_a\alpha_b f_{ce}}</div>
+<p>碎石：αa=0.53，αb=0.2</p>
+<p>分子 = 0.53×49.3 = 26.129</p>
+<p>分母 = 38.2 + 0.53×0.2×49.3 = 43.451</p>
+<p>W/B = 26.129/43.451 = <b>0.60</b>（取两位小数）</p>
+<h2>Step04 用水量（表4.16 查表）</h2>
+<p>坍落度 60 mm 属 55~70 mm 档，碎石 Dmax=20 mm，查表 4.16：</p>
+<p><b>mw0 = 205 kg/m³</b></p>
+<h2>Step05 胶凝材料用量</h2>
+<div class='formula'>m_{b0}=\frac{m_{w0}}{W/B}</div>
+<p>mb0 = 205/0.60 = 341.7 → 取整数 342 kg/m³</p>
+<p>与最小胶材 280 比较：计算值 ≥ 规定值，取 342 kg/m³</p>
+<h2>Step06 砂率</h2>
+<p>W/B=0.60、碎石 Dmax=20 mm，查表 4.17 得区间 35.0%~40.0%</p>
+<p>取中值：( 35.0 + 40.0 )/2 = 37.5% → 取整</p>
+<p><b>βs = 38%</b></p>
+<h2>Step07 砂、石用量</h2>
+<p><b>质量法</b>（假定表观密度 mcp）：</p>
+<p>砂石合计 = mcp − mb0 − mw0 = 2400 − 342 − 205 = <b>1853 kg/m³</b></p>
+<p>ms = Σ×βs% = 1853×38% = <b>704 kg/m³</b></p>
+<p>mg = Σ − ms = 1853 − 704 = <b>1149 kg/m³</b></p>
+<h2>Step08 初步配合比汇总</h2>
+<table>
+<tr><th>材料</th><th>水泥 C</th><th>砂 S</th><th>石 G</th><th>水 W</th><th>合计</th></tr>
+</table>
+<p>|---|---|---|---|---|---|</p>
+<table>
+<tr><td>用量(kg/m³)</td><td>342</td><td>704</td><td>1149</td><td>205</td><td>2400</td></tr>
+</table>
+<p>水胶比 W/B = 0.60，砂率 βs = 38%</p>
+<p>质量比 C:S:G = 1:2.06:3.36</p>
+<h2>结论</h2>
+<p>初步配合比：<b>C=342  S=704  G=1149  W=205（kg/m³）</b>，W/B=0.60，βs=38%。</p>
+<p>此为初步配合比，须经试拌调整坍落度、强度与耐久性试验后方可定稿。</p>
+</body></html>

@@ -1,0 +1,52 @@
+'==============================================
+' ASPHALT ASPHALT CONTENT  13/16
+' CIVIL MATERIALS  沥青用量换算
+' 油石比 pa=沥青/矿料*100
+' 沥青用量 Pb=沥青/混合料*100
+' Pb=pa/(100+pa)*100
+' pa=Pb/(100-Pb)*100
+' 3=矿料组成表(矿粉/砂/碎石占比)
+'==============================================
+Lbl 0
+"1=PB 2=PA 3=AGG"?→M
+If M=1
+Then
+"STEP01 INPUT"◢
+"pa oil-stone %"?→A
+"STEP02 PB=PA/(100+PA)"◢
+"*100"◢
+A/(100+A)*100→B
+Int(10*B+0.5)/10→B
+"PB=":B:" %"◢
+IfEnd
+If M=2
+Then
+"STEP01 INPUT"◢
+"Pb asphalt %"?→A
+"STEP02 PA=PB/(100-PB)"◢
+"*100"◢
+A/(100-A)*100→B
+Int(10*B+0.5)/10→B
+"PA=":B:" %"◢
+IfEnd
+If M=3
+Then
+"STEP01 INPUT"◢
+"m powder"?→A
+"m sand"?→B
+"m gravel"?→C
+"STEP02 SUM"◢
+A+B+C→D
+"SUM=":D◢
+"STEP03 TABLE %"◢
+A/D*100→E
+Int(10*E+0.5)/10→E
+"POWDER=":E:"%"◢
+B/D*100→F
+Int(10*F+0.5)/10→F
+"SAND=":F:"%"◢
+C/D*100→G
+Int(10*G+0.5)/10→G
+"GRAVEL=":G:"%"◢
+IfEnd
+Goto 0

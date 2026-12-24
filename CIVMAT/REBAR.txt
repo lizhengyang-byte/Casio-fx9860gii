@@ -1,0 +1,44 @@
+'==============================================
+' REBAR  STEEL TENSION  GB/T228.1  09/16
+' CIVIL MATERIALS  钢筋拉伸指标
+' ReL=Fy/S0*1000 (kN/mm2->MPa)
+' Rm=Fm/S0*1000
+' A=(L1-L0)/L0*100%
+' 屈强比=ReL/Rm
+' 强屈比=Rm/ReL>=1.25 抗震合格
+'==============================================
+Lbl 0
+"REBAR GB/T228.1"◢
+"STEP01 INPUT"◢
+"Fy yield kN"?→A
+"Fm max kN"?→B
+"S0 mm^2"?→C
+"STEP02 ReL=Fy/S0*1000"◢
+A/C*1000→D
+Int(10*D+0.5)/10→D
+"ReL=":D:" MPa"◢
+"STEP03 Rm=Fm/S0*1000"◢
+B/C*1000→E
+Int(10*E+0.5)/10→E
+"Rm=":E:" MPa"◢
+"STEP04 ELONGATION"◢
+"L0 mm"?→F
+"L1 mm"?→G
+"STEP05 A=(L1-L0)/L0"◢
+(G-F)/F*100→H
+Int(10*H+0.5)/10→H
+"A=":H:" %"◢
+"STEP06 RATIO"◢
+"ReL/Rm=":D/E◢
+E/D→I
+Int(100*I+0.5)/100→I
+"Rm/ReL=":I◢
+"STEP07 VERDICT"◢
+If I≥1.25
+Then "Rm/ReL>=1.25 SEIS"◢
+"SEISMIC OK"◢
+Else
+"Rm/ReL<1.25"◢
+"SEISMIC FAIL"◢
+IfEnd
+Goto 0

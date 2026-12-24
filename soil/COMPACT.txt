@@ -1,0 +1,27 @@
+'==============================================
+' COMPACTION DEGREE  GB/T 50123
+' SOIL MECHANICS
+' Input: wet density rho, water content w%,
+'        max dry density rhodmax, required K0%
+' Output: dry density, K%, OK/not OK
+' rhod=rho/(1+w)  K=rhod/rhodmax*100
+' A=rho B=w C=rhod D=rhodmax E=K F=K0
+'==============================================
+Lbl 0
+"WET DENSITY rho"?→A
+"w %"?→B
+A/(1+B/100)→C
+Int(100*C+0.5)/100→C
+"DRY DENSITY=":C◢
+"MAX DRY DENSITY"?→D
+C/D*100→E
+Int(10*E+0.5)/10→E
+"K %=":E◢
+"REQUIRED K0%"?→F
+If E≥F
+Then
+"OK"◢
+Else
+"NOT OK"◢
+IfEnd
+Goto 0

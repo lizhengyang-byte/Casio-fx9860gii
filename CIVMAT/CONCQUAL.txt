@@ -1,0 +1,82 @@
+'==============================================
+' CONCQUAL CONCRETE STRENGTH GB/T50107 06/16
+' CIVIL MATERIALS  强度统计评定
+' 1=标准差法(n>=10): mfcu>=fcu,k+l1*sfcu
+'   fcu,min>=l2*fcu,k
+' 2=非统计法(n<10): mfcu>=l3*fcu,k
+'   fcu,min>=l4*fcu,k  (C60下 1.15/0.95)
+' 3=求方差: S^2=(SUMf2-(SUMf)^2/n)/(n-1)
+'   S 用机上 SQRT 算
+'==============================================
+Lbl 0
+"1=SD 2=NONSD 3=S2"?→M
+If M=1
+Then
+"STEP01 INPUT"◢
+"mfcu MPa"?→A
+"fcu,k MPa"?→B
+"l1"?→C
+"l2"?→D
+"sfcu MPa"?→E
+"STEP02 CHECK1"◢
+"mfcu>=fcu,k+l1*sf"◢
+B+C*E→F
+"RHS=":F◢
+If A≥F
+Then "CHECK1 OK"◢
+Else
+"CHECK1 FAIL"◢
+IfEnd
+"STEP03 CHECK2"◢
+"fmin>=l2*fcu,k"◢
+"fcu,min"?→G
+D*B→H
+"RHS=":H◢
+If G≥H
+Then "CHECK2 OK"◢
+Else
+"CHECK2 FAIL"◢
+IfEnd
+"STEP04 VERDICT"◢
+If A≥F And G≥H
+Then "CONCRETE PASS"◢
+Else
+"CONCRETE FAIL"◢
+IfEnd
+IfEnd
+If M=2
+Then
+"STEP01 INPUT"◢
+"mfcu MPa"?→A
+"fcu,k MPa"?→B
+"l3 (C60< 1.15)"?→C
+"l4 (C60< 0.95)"?→D
+"fcu,min"?→G
+"STEP02 CHECK"◢
+C*B→F
+"LHS1=":A:" RHS1=":F◢
+D*B→H
+"LHS2=":G:" RHS2=":H◢
+If A≥F And G≥H
+Then "CONCRETE PASS"◢
+Else
+"CONCRETE FAIL"◢
+IfEnd
+IfEnd
+If M=3
+Then
+"STEP01 INPUT"◢
+"n groups"?→N
+"SUM f"?→A
+"SUM f^2"?→B
+"STEP02 S2=(SUMf2-("◢
+"SUMf)^2/n)/(n-1)"◢
+B-A*A/N→C
+C/(N-1)→D
+Int(100*D+0.5)/100→D
+"S^2=":D◢
+"STEP03 S=SQRT(S^2)"◢
+"S (calc SQRT)"?→E
+"S=":E◢
+IfEnd
+Goto 0

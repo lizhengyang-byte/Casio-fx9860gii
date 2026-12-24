@@ -1,0 +1,42 @@
+'==============================================
+' LIFENAV  UNEQUAL LIVES  第4章 寿命不等
+' ENGINEERING ECONOMICS
+' 寿命不等方案用年值法比选
+' 1=NAV 直接比选: 大者优
+' 2=NPV->NAV: NAV=NPV(A/P,i,n)
+'==============================================
+Lbl 0
+"1=NAV COMP 2=NPV>NAV"?→M
+"i (decimal)"?→A
+"n years"?→B
+1+A→C
+1→D
+0→E
+Lbl 1
+D*C→D
+E+1→E
+If E<B
+Then Goto 1
+IfEnd
+A*D/(D-1)→K
+Int(10000*K+0.5)/10000→K
+"A/P=":K◢
+If M=1
+Then
+"NAV1"?→F
+"NAV2"?→G
+If F>G
+Then "NAV1 BETTER"◢
+Else
+"NAV2 BETTER"◢
+IfEnd
+IfEnd
+If M=2
+Then
+"NPV"?→F
+F*K→G
+Int(100*G+0.5)/100→G
+"NAV=NPV(A/P)=":G◢
+"COMPARE NAV, BIG OK"◢
+IfEnd
+Goto 0

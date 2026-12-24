@@ -1,0 +1,57 @@
+'==============================================
+' PAYBACK  PAYBACK PERIOD  第2章 回收期
+' ENGINEERING ECONOMICS
+' 1=静态: 按 NCF 累计
+' 2=动态: 按折现 NCF 累计
+' PT=(T-1)+|-SUM(t-1)|/NCF(T)
+'   T=累计首次>=0 的年份
+' 计算表: 逐年 T NCF PV SUM
+'==============================================
+Lbl 0
+"1=STATIC 2=DYN"?→M
+"I0 invest"?→A
+"n years"?→B
+If M=2
+Then
+"i (decimal)"?→C
+1/(1+C)→D
+1→E
+IfEnd
+0→S
+0→T
+0→F
+Lbl 1
+T+1→T
+"NCF t"?→G
+If M=2
+Then
+E*D→E
+Int(10000*E+0.5)/10000→E
+G*E→G
+Int(100*G+0.5)/100→G
+IfEnd
+S+G→S
+Int(100*S+0.5)/100→S
+If F=0
+Then
+If S≥0
+Then
+S-G→H
+(T-1)+(-H)/G→I
+Int(100*I+0.5)/100→I
+"PT=(T-1)+|-SUM|/NCF"◢
+"PT=":I◢
+1→F
+IfEnd
+IfEnd
+"TABLE ROW:"◢
+"T=":T◢
+"NCF=":G◢
+"SUM=":S◢
+If T<B
+Then Goto 1
+IfEnd
+If F=0
+Then "NOT RECOVERED IN N"◢
+IfEnd
+Goto 0

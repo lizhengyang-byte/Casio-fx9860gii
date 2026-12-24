@@ -1,0 +1,65 @@
+'==============================================
+' GRADSER  ARITH/GEO SERIES  第1章 等差等比
+' ENGINEERING ECONOMICS
+' 1=等差: A1, G, i, n
+'   F=(A1+G/i)(F/A)-Gn/i
+'   P=(A1+G/i)(P/A)-(G/i)n/(1+i)^n
+' 2=等比: A1, q=1+g, i, n
+'   P=A1[1-(q/(1+i))^n]/(1+i-q)
+'   q=1+i 时 P=nA1/(1+i)
+' 幂用循环乘法, 不用 ^
+'==============================================
+Lbl 0
+"1=ARITH 2=GEO"?→M
+"i (decimal)"?→A
+"n (years)"?→B
+1+A→C
+1→D
+0→E
+Lbl 1
+D*C→D
+E+1→E
+If E<B
+Then Goto 1
+IfEnd
+If M=1
+Then
+"A1 first"?→F
+"G step"?→G
+G/A→H
+(F+H)*(D-1)/A→I
+I-G*B/A→J
+Int(100*J+0.5)/100→J
+"F=(A1+G/i)(F/A)":J◢
+"-Gn/i=":J◢
+(F+H)*(D-1)/(A*D)→I
+I-H*B/D→J
+Int(100*J+0.5)/100→J
+"P=(A1+G/i)(P/A)":J◢
+"-(G/i)n/(1+i)^n=":J◢
+IfEnd
+If M=2
+Then
+"A1 first"?→F
+"q=1+g"?→Q
+D-Q→K
+If K*K<0.00000001
+Then
+F*B/D→P
+Else
+Q/D→R
+1→S
+0→E
+Lbl 2
+S*R→S
+E+1→E
+If E<B
+Then Goto 2
+IfEnd
+F*(1-S)/(D-Q)→P
+IfEnd
+Int(100*P+0.5)/100→P
+"P=A1[1-(q/(1+i))^n]"◢
+"/(1+i-q)=":P◢
+IfEnd
+Goto 0

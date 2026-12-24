@@ -1,0 +1,75 @@
+'==============================================
+' AGGRADE AGGREGATE GRADING  GB/T14685 11/16
+' CIVIL MATERIALS  骨料筛分级配
+' 1=分计筛余->累计筛余(计算表)
+' 2=砂 II 区级配判定(输入累计%)
+'   II 区范围: 4.75:0-10 2.36:0-25
+'   1.18:10-50 0.6:41-70 0.3:70-92
+'   0.15:90-100
+'==============================================
+Lbl 0
+"1=CUM 2=ZONE II"?→M
+If M=1
+Then
+"STEP01 RETAIN %"◢
+"a4.75"?→A
+"a2.36"?→B
+"a1.18"?→C
+"a0.60"?→D
+"a0.30"?→E
+"a0.15"?→F
+"STEP02 CUM TABLE"◢
+"A4.75=":A◢
+A+B→G
+"A2.36=":G◢
+G+C→H
+"A1.18=":H◢
+H+D→I
+"A0.60=":I◢
+I+E→J
+"A0.30=":J◢
+J+F→K
+"A0.15=":K◢
+IfEnd
+If M=2
+Then
+"STEP01 INPUT CUM %"◢
+"A4.75"?→A
+"A2.36"?→B
+"A1.18"?→C
+"A0.60"?→D
+"A0.30"?→E
+"A0.15"?→F
+"STEP02 CHECK ZONE II"◢
+If A≤10 And A≥0
+Then "4.75 OK"◢
+Else
+"4.75 OUT"◢
+IfEnd
+If B≤25 And B≥0
+Then "2.36 OK"◢
+Else
+"2.36 OUT"◢
+IfEnd
+If C≤50 And C≥10
+Then "1.18 OK"◢
+Else
+"1.18 OUT"◢
+IfEnd
+If D≤70 And D≥41
+Then "0.60 OK"◢
+Else
+"0.60 OUT"◢
+IfEnd
+If E≤92 And E≥70
+Then "0.30 OK"◢
+Else
+"0.30 OUT"◢
+IfEnd
+If F≤100 And F≥90
+Then "0.15 OK"◢
+Else
+"0.15 OUT"◢
+IfEnd
+IfEnd
+Goto 0

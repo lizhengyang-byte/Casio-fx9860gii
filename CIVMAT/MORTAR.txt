@@ -1,0 +1,53 @@
+'==============================================
+' MORTAR  MASONRY MORTAR  JGJ/T98  08/16
+' CIVIL MATERIALS  砌筑砂浆配合比
+' fm,0=f2+0.645*SIGMA
+' Qc=1000*(fm,0-BETA)/(A*FCE)
+'   A=3.03 BETA=-15.09
+' Qd=QA-Qc 石灰膏; Qs=1m3 砂
+' 配比表 水泥:石灰膏:砂
+'==============================================
+Lbl 0
+"MORTAR JGJ/T98"◢
+"STEP01 FM0"◢
+"f2 MPa"?→A
+"SIGMA 0=2.5"?→B
+If B=0
+Then 2.5→B
+IfEnd
+A+0.645*B→C
+Int(10*C+0.5)/10→C
+"FM0=F2+0.645*S"◢
+"FM0=":C◢
+"STEP02 QC"◢
+"FCE MPa"?→D
+"QC=1000(FM0+15.09)"◢
+"/(3.03*FCE)"◢
+1000*(C+15.09)→E
+3.03*D→F
+"NUM=":E◢
+"DEN=":F◢
+E/F→G
+Int(10*G+0.5)/10→G
+"QC=":G:" kg/m3"◢
+"STEP03 QD LIME"◢
+"QA total 0=350"?→H
+If H=0
+Then 350→H
+IfEnd
+H-G→I
+Int(10*I+0.5)/10→I
+"QD=QA-QC=":I◢
+"STEP04 QS SAND"◢
+"QS=1000 kg/m3"◢
+"STEP05 TABLE"◢
+"C=":G:" LIME=":I◢
+"SAND=1000"◢
+I/G→J
+Int(100*J+0.5)/100→J
+1000/G→K
+Int(100*K+0.5)/100→K
+"C:LIME:SAND=1:"◢
+":1:":J:":":K◢
+"QC/QS=":G/1000◢
+Goto 0

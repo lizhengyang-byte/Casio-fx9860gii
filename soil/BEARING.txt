@@ -1,0 +1,31 @@
+'==============================================
+' BEARING CAPACITY  第4章 极限承载力
+' SOIL MECHANICS
+' qu=c*Nc+q*Nq (+0.5*gamma*B*Ngamma)
+' q=gamma*d (d=埋深)
+' Nc/Nq/Ngamma 由 phi 查承载力系数表输入
+' 1=Prandtl:  qu=c*Nc+q*Nq
+' 2=Terzaghi: qu=c*Nc+q*Nq+0.5*gamma*B*Ngamma
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"1=PRAND 2=TERZ"?→M
+"c kPa"?→B
+"gamma kN/m3"?→C
+"DEPTH m"?→D
+"Nc (table)"?→G
+"Nq (table)"?→F
+C*D→H
+If M=1
+Then
+B*G+H*F→I
+"qu kPa=":I◢
+IfEnd
+If M=2
+Then
+"B m"?→E
+"Ngamma (table)"?→J
+B*G+H*F+0.5*C*E*J→I
+"qu kPa=":I◢
+IfEnd
+Goto 0

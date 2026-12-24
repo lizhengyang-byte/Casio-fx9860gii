@@ -1,0 +1,36 @@
+'==============================================
+' SHEAR STRENGTH  第4章 库仑定律+直剪
+' SOIL MECHANICS
+' 1=Coulomb: tau=c+sigma*tan(phi)
+'   tan(phi) 用计算器 tan 键算好输入
+' 2=2点直剪: 由(sigma1,tau1)(sigma2,tau2)
+'   求 tan(phi), c
+'   phi=arctan(tanphi) 用计算器算
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"1=COUL 2=2PT"?→M
+If M=1
+Then
+"c kPa"?→A
+"tan(phi)"?→B
+"sigma kPa"?→D
+A+D*B→E
+Int(10*E+0.5)/10→E
+"tau kPa=":E◢
+IfEnd
+If M=2
+Then
+"sigma1 kPa"?→A
+"tau1 kPa"?→B
+"sigma2 kPa"?→C
+"tau2 kPa"?→D
+(D-B)/(C-A)→E
+B-A*E→F
+Int(1000*E+0.5)/1000→E
+Int(10*F+0.5)/10→F
+"tan(phi)=":E◢
+"c kPa=":F◢
+"phi=arctan(tanphi)"◢
+IfEnd
+Goto 0

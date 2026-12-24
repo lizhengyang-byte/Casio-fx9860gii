@@ -1,0 +1,33 @@
+GB/T14684 Sand Fineness Modulus (Mx)
+Sieve sizes in mm
+
+1. Percentage retained on each sieve
+a(4.75) = \frac{m(4.75)}{M_{t}} × 100
+a(2.36) = \frac{m(2.36)}{M_{t}} × 100
+a(1.18) = \frac{m(1.18)}{M_{t}} × 100
+a(0.60) = \frac{m(0.60)}{M_{t}} × 100
+a(0.30) = \frac{m(0.30)}{M_{t}} × 100
+a(0.15) = \frac{m(0.15)}{M_{t}} × 100
+
+2. Cumulative percentage retained
+A(4.75) = a(4.75)
+A(2.36) = A(4.75) + a(2.36)
+A(1.18) = A(2.36) + a(1.18)
+A(0.60) = A(1.18) + a(0.60)
+A(0.30) = A(0.60) + a(0.30)
+A(0.15) = A(0.30) + a(0.15)
+
+3. Fineness modulus
+M_{x} = \frac{(A(2.36)+A(1.18)+A(0.60)+A(0.30)+A(0.15)) - 5 × A(4.75)}{100 - A(4.75)}
+
+4. Classification
+M_{x} ≥ 3.1 ⇒ Coarse sand
+M_{x} ≥ 2.3 ⇒ Medium sand
+M_{x} ≥ 1.6 ⇒ Fine sand
+M_{x} ≥ 0.7 ⇒ Very fine sand
+M_{x} < 0.7 ⇒ Abnormal
+
+5. Parallel sample
+M_{avg} = \frac{M_{x} + M'_{x}}{2}
+\abs{M_{x} - M'_{x}} ≤ 0.2 ⇒ OK
+\abs{M_{x} - M'_{x}} > 0.2 ⇒ Retest

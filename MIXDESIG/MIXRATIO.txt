@@ -1,0 +1,71 @@
+Concrete Mix Design (JGJ 55)
+\note{Flow}{fcu0⇒W/B⇒Water⇒Binder⇒Sand⇒Aggregate⇒Trial}
+
+1. Target strength f_cu,0
+f_cu,0 = f_cu,k + 1.645\sigma
+f_cu,k = characteristic cube strength
+\sigma = standard deviation
+
+Sigma value
+≤C25 ⇒ \sigma = 4.0
+C30~C35 ⇒ \sigma = 5.0
+≥C40 ⇒ \sigma = 6.0
+Use measured sigma if available
+
+2. Water-binder ratio W/B
+\frac{W}{B} = \frac{\alpha_a × f_ce}{f_cu,0 + \alpha_a × \alpha_b × f_ce}
+f_ce = \gamma_c × f_ce,g
+f_ce,g = cement grade strength
+\gamma_c = surplus factor (use 1.10)
+
+Aggregate coefficient
+Crushed stone ⇒ \alpha_a=0.53 \alpha_b=0.20
+Pebble ⇒ \alpha_a=0.49 \alpha_b=0.13
+W/B must not exceed code limit
+
+3. Water content m_{w0}
+By slump and max aggregate size table
+With water reducer
+m_w = m_{w0} × (1-\beta)
+\beta = water reduction rate
+
+4. Total binder mass m_b
+m_b = \frac{m_w}{W/B}
+m_b = cement + fly ash + slag
+Split by admixture ratio
+
+5. Sand ratio \beta_s
+\beta_s = \frac{m_{s0}}{m_{s0}+m_{g0}} × 100
+Sand mass over sand+gravel mass
+By size and slump table
+Pumping concrete needs higher ratio
+
+6. Sand & gravel (mass method)
+m_c + m_f + m_w + m_s + m_g = m_{cp}
+m_{cp} = apparent density 2350~2450 kg/m^3
+m_c cement m_f admixture m_w water
+m_s sand m_g gravel
+
+Solve with sand ratio
+m_s + m_g = m_{cp} - m_b - m_w
+m_s = \beta_s × (m_s + m_g)
+Solve m_s and m_g
+
+7. Volume method (optional)
+\frac{m_c}{\rho_c} + \frac{m_f}{\rho_f} + \frac{m_w}{\rho_w} + \frac{m_s}{\rho_s} + \frac{m_g}{\rho_g} + V_a = 1
+\rho = density V_a = air content
+For aggregate with large density gap
+
+8. Trial and correction
+1) Weigh materials and trial mix
+2) Adjust water and sand ratio
+3) Test cubes and check strength
+4) Site mix with moisture correction
+
+Site mix correction
+m_s' = m_s × (1 + w_s)
+m_g' = m_g × (1 + w_g)
+m_w' = m_w - m_s × w_s - m_g × w_g
+w_s w_g = site moisture of sand/gravel
+
+\note{Important}{For study only. Real project needs test report, durability limit and trial verification}

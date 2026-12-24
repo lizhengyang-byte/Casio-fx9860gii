@@ -1,0 +1,36 @@
+'==============================================
+' SETTLEMENT  第3章 分层总和法最终沉降
+' SOIL MECHANICS
+' 1=用压缩模量Es: S=sum(DPi*hi/Esi)   (mm)
+' 2=用压缩系数a : S=sum(ai*DPi*hi/(1+e1i))
+' 单位: DPi kPa, hi m, Esi MPa, ai 1/MPa
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"1=Es 2=a,e"?→C
+"LAYERS N"?→N
+0→S
+0→I
+Lbl 1
+If C=1
+Then
+"hi m"?→H
+"Esi MPa"?→E
+"DPi kPa"?→D
+S+D*H/E→S
+IfEnd
+If C=2
+Then
+"hi m"?→H
+"ai 1/MPa"?→A
+"e1i"?→B
+"DPi kPa"?→D
+S+A*D*H/(1+B)→S
+IfEnd
+I+1→I
+If I<N
+Then
+Goto 1
+IfEnd
+"S mm=":S◢
+Goto 0

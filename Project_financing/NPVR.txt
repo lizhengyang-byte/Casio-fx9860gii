@@ -1,0 +1,19 @@
+'==============================================
+' NPVR  NET PRESENT VALUE RATE  第2章
+' ENGINEERING ECONOMICS
+' NPVR=NPV/Ip
+' Ip=投资现值 (第0年投资额)
+' 判定 NPVR>=0 方案可行
+'==============================================
+Lbl 0
+"NPV"?→A
+"Ip invest PV"?→B
+A/B→C
+Int(1000*C+0.5)/1000→C
+"NPVR=NPV/Ip=":C◢
+If C≥0
+Then "NPVR>=0 ACCEPT"◢
+Else
+"NPVR<0 REJECT"◢
+IfEnd
+Goto 0

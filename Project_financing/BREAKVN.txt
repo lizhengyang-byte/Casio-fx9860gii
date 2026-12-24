@@ -1,0 +1,27 @@
+'==============================================
+' BREAKVN  BREAK-EVEN  第3章 盈亏平衡
+' ENGINEERING ECONOMICS
+' Q*=Cf/(P-Cv)
+' BEP%=Q*/Qc*100%
+' SAFETY%=1-BEP%
+'==============================================
+Lbl 0
+"Cf fixed cost"?→A
+"P price/unit"?→B
+"Cv var/unit"?→C
+"Qc design qty"?→D
+B-C→E
+If E≤0
+Then "P<=Cv INVALID"◢
+Goto 0
+IfEnd
+A/E→F
+Int(10*F+0.5)/10→F
+"Q*=Cf/(P-Cv)=":F◢
+F/D*100→G
+Int(100*G+0.5)/100→G
+"BEP%=Q*/Qc=":G◢
+100-G→H
+Int(100*H+0.5)/100→H
+"SAFETY%=1-BEP=":H◢
+Goto 0

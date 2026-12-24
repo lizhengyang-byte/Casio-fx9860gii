@@ -1,0 +1,348 @@
+'==============================================
+' MIXRATIO  CONCRETE MIX DESIGN  JGJ55-2011
+' CIVIL MATERIALS  02/16  VER 2.0
+' Step01 fcu,0  Step02 fce  Step03 W/B
+' Step04 用水量 Step05 胶材  Step06 砂率
+' Step07 骨料(质量/体积+校核) Step08 表
+' Step09 试配调整 Step10 施工 Step11 每袋
+' 公式->代入->结果 逻辑同 MIXGEN V2.0
+'==============================================
+Lbl 0
+"==== CONCRETE MIX JGJ55 ===="◢
+"STEP01 FCU0"◢
+"FCUK MPa"?→A
+If A≥60
+Then
+"FCU0=1.15*FCUK"◢
+1.15A→C
+"FCU0=":C◢
+Else
+"SIGMA 0=AUTO"?→B
+If B=0
+Then
+If A≤20
+Then 4→B
+IfEnd
+If A>20 And A≤45
+Then 5→B
+IfEnd
+If A>45
+Then 6→B
+IfEnd
+"AUTO SIGMA=":B◢
+IfEnd
+"FCU0=FCUK+1.645S"◢
+1.645B→E
+"1.645S=":E◢
+A+E→C
+"FCU0=":C◢
+IfEnd
+"****"◢
+"STEP02 FCE"◢
+"FCEG MPa"?→D
+"GC 0=AUTO"?→E
+If E=0
+Then
+If D=32.5
+Then 1.12→E
+IfEnd
+If D=42.5
+Then 1.16→E
+IfEnd
+If D=52.5
+Then 1.10→E
+IfEnd
+If E=0
+Then 1→E
+IfEnd
+"GC AUTO=":E◢
+IfEnd
+"FCE=GC*FCEG"◢
+D*E→F
+"FCE=":F◢
+"****"◢
+"STEP03 W/B"◢
+"AGG 1=CRU 2=PEB"?→L
+If L=1
+Then
+0.53→G
+0.20→H
+Else
+0.49→G
+0.13→H
+IfEnd
+"AA=":G:" AB=":H◢
+"W/B=AA*FCE/(FCU0+"◢
+"AA*AB*FCE)"◢
+G*F→X
+C+G*H*F→Y
+"NUM=":X◢
+"DEN=":Y◢
+X/Y→I
+Int(100I+0.5)/100→I
+"W/B=":I◢
+"MAX W/B 0=NONE"?→Z
+If Z>0 And I>Z
+Then
+Z→I
+"USE MAX W/B=":I◢
+IfEnd
+If I<0.4 Or I>0.8
+Then
+"WB OUT 0.4-0.8"◢
+"CHECK INPUT!"◢
+IfEnd
+"****"◢
+"STEP04 MW0"◢
+"DMAX mm"?→M
+"SLUMP mm"?→K
+1→T
+If K>34
+Then 2→T
+IfEnd
+If K>54
+Then 3→T
+IfEnd
+If K>74
+Then 4→T
+IfEnd
+"SLUMP CLASS=":T◢
+0→J
+If L=1
+Then
+If M=15
+Then 205→J
+IfEnd
+If M=16
+Then 205→J
+IfEnd
+If M=20
+Then 185→J
+IfEnd
+If M=31.5
+Then 175→J
+IfEnd
+If M=40
+Then 165→J
+IfEnd
+Else
+If M=10
+Then 190→J
+IfEnd
+If M=20
+Then 170→J
+IfEnd
+If M=31.5
+Then 160→J
+IfEnd
+If M=40
+Then 150→J
+IfEnd
+IfEnd
+If J=0
+Then
+"DMAX NOT IN TABLE"◢
+"CRU 16 20 31.5 40"◢
+"PEB 10 20 31.5 40"◢
+Goto 0
+IfEnd
+"BASE MW0=":J◢
+"ADJ=10*(T-1)"◢
+10(T-1)→D
+"ADJ=":D◢
+J+D→J
+If L=2 And T=4
+Then
+J-5→J
+"PEB T4 -5"◢
+IfEnd
+"MW0=":J◢
+"****"◢
+"STEP05 MB0"◢
+"MB0=MW0/(W/B)"◢
+"MW0=":J:" W/B=":I◢
+J/I→N
+Int(N+0.5)→N
+"MB0 CAL=":N◢
+"MMIN 0=250"?→O
+If O=0
+Then 250→O
+IfEnd
+If N<O
+Then
+O→P
+"MB0<MMIN USE MMIN"◢
+Else
+N→P
+"USE MB0"◢
+IfEnd
+"MB0=":P◢
+"****"◢
+"STEP06 BS"◢
+"BS LOW %"?→Q
+"BS HIGH %"?→R
+"BS0=(LOW+HIGH)/2"◢
+Q+R→E
+"LOW+HIGH=":E◢
+E/2→S
+"BS0=":S◢
+If K>60
+Then
+"ADJ=(SL-60)/20"◢
+K-60→E
+"SL-60=":E◢
+E/20→E
+"ADJ BS=":E◢
+S+E→S
+IfEnd
+Int(S+0.5)→S
+"BS%=":S◢
+If S<25 Or S>50
+Then
+"CHECK BS RANGE"◢
+IfEnd
+"****"◢
+"STEP07 MS MG"◢
+"1=MASS 2=VOL"?→U
+If U=1
+Then
+"MCP 0=2400"?→T
+If T=0
+Then 2400→T
+IfEnd
+"MS+MG=MCP-MB0-MW0"◢
+T-P-J→X
+"MS+MG=":X◢
+"MS=SUM*BS/100"◢
+X*S/100→V
+Int(V+0.5)→V
+"MS=":V◢
+"MG=SUM-MS"◢
+X-V→W
+"MG=":W◢
+Else
+"RC kg/m3"?→E
+"RS kg/m3"?→F
+"RG kg/m3"?→G
+"AIR% 0=1"?→H
+If H=0
+Then 1→H
+IfEnd
+"VAGG=1-C/RC-W/1000"◢
+"-AIR/100"◢
+1-P/E-J/1000-H/100→X
+"V AGG=":X◢
+"R=BS/(100-BS)"◢
+S/(100-S)→Y
+"R=":Y◢
+"MG=VAGG/(R/RS+1/RG)"◢
+X/(Y/F+1/G)→W
+Int(W+0.5)→W
+"MG=":W◢
+"MS=R*MG"◢
+Y*W→V
+Int(V+0.5)→V
+"MS=":V◢
+"V CHECK=1"◢
+"VSUM=C/RC+S/RS+G/RG"◢
+"+W/1000+AIR/100"◢
+P/E+V/F+W/G+J/1000+H/100→X
+"VSUM=":X◢
+If X<0.99 Or X>1.01
+Then
+"V NOT 1 CHECK!"◢
+Else
+"V=1 OK"◢
+IfEnd
+"RHOM=C+S+G+W"◢
+P+V+W+J→X
+"RHOM=":X◢
+IfEnd
+"****"◢
+"STEP08 TABLE"◢
+"C=":P:" S=":V◢
+"G=":W:" W=":J◢
+"W/B=":I:" BS=":S◢
+P+V+W+J→X
+"SUM=":X◢
+V/P→Y
+Int(100Y+0.5)/100→Y
+W/P→Z
+Int(100Z+0.5)/100→Z
+"C:S:G=1:":Y:":":Z◢
+"****"◢
+"STEP09 TRY ADJ"◢
+"FTEST MPa 0=SKIP"?→G
+If G>0
+Then
+G-C→G
+"DELTA=FTEST-FCU0"◢
+"DELTA=":G◢
+If G>3
+Then
+I+0.02→I
+"ADJ WB +0.02"◢
+IfEnd
+If G>1 And G≤3
+Then
+I+0.01→I
+"ADJ WB +0.01"◢
+IfEnd
+If G<-3
+Then
+I-0.02→I
+"ADJ WB -0.02"◢
+IfEnd
+If G≥-3 And G<-1
+Then
+I-0.01→I
+"ADJ WB -0.01"◢
+IfEnd
+If G≥-1 And G≤1
+Then
+"WB NO CHANGE"◢
+IfEnd
+Int(100I+0.5)/100→I
+"NEW W/B=":I◢
+"NEW C=MW0/(W/B)"◢
+J/I→P
+Int(P+0.5)→P
+"NEW C=":P◢
+"NEW TABLE C S G W"◢
+"C=":P:" S=":V◢
+"G=":W:" W=":J◢
+V/P→Y
+Int(100Y+0.5)/100→Y
+W/P→Z
+Int(100Z+0.5)/100→Z
+"1:x:y=1:":Y:":":Z◢
+IfEnd
+"****"◢
+"STEP10 SITE MIX"◢
+"MOIST 1=Y 2=N"?→T
+If T=1
+Then
+"SAND W%"?→A
+"STONE W%"?→B
+"MS WET=MS(1+W/100)"◢
+V*(1+A/100)→C
+"MS WET=":C◢
+"MG WET=MG(1+W/100)"◢
+W*(1+B/100)→D
+"MG WET=":D◢
+"MW ADD=MW-MS*SW/100"◢
+"-MG*SW/100"◢
+J-V*A/100-W*B/100→E
+"MW ADD=":E◢
+"SITE kg/m3"◢
+"C=":P:" MS=":C◢
+"G=":D:" W=":E◢
+IfEnd
+"****"◢
+"STEP11 PER 50KG"◢
+"C=50"◢
+"S=":Int(50*Y+0.5)◢
+"G=":Int(50*Z+0.5)◢
+"W=":Int(50*I+0.5)◢
+"==== END EXE=RERUN ===="◢
+Goto 0

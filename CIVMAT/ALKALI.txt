@@ -1,0 +1,31 @@
+'==============================================
+' ALKALI TOTAL ALKALI CONTENT  15/16
+' CIVIL MATERIALS  混凝土总碱含量
+' A=Mc*AC/100*1.0 (水泥)
+'   +Mf*AF/100*0.5 (掺合料折半)
+'   +Ma*AA/100*0.5 (外加剂折半)
+' 总碱<=3.0 kg/m3 OK (GB50010 附录)
+'==============================================
+Lbl 0
+"ALKALI CHECK"◢
+"STEP01 INPUT"◢
+"Mc cement kg"?→A
+"AC alkali %"?→B
+"Mf add kg 0=skip"?→C
+"AF alkali %"?→D
+"Ma agent kg 0=skip"?→E
+"AA alkali %"?→F
+"STEP02 CALC"◢
+"A=Mc*AC/100+Mf*AF"◢
+"/200+Ma*AA/200"◢
+A*B/100+C*D/200+E*F/200→G
+Int(100*G+0.5)/100→G
+"TOTAL ALKALI=":G◢
+"kg/m3"◢
+"STEP03 VERDICT"◢
+If G≤3.0
+Then "A<=3.0 OK"◢
+Else
+"A>3.0 OVER"◢
+IfEnd
+Goto 0

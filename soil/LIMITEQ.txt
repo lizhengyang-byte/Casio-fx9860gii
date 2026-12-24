@@ -1,0 +1,34 @@
+'==============================================
+' LIMIT EQUILIBRIUM  第4章 极限平衡
+' SOIL MECHANICS
+' s1f=s3*T*T+2c*T, T=tan(45+phi/2)
+' T 用计算器 tan 键算好输入
+' 1=求s1f: 输入 s3,c,T
+' 2=判断: 输入 s1,s3,c,T -> 破坏/安全
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"1=S1F 2=JUDGE"?→M
+If M=1
+Then
+"sigma3 kPa"?→A
+"c kPa"?→B
+"T=tan(45+phi/2)"?→C
+A*C*C+2*B*C→E
+"sigma1f kPa=":E◢
+IfEnd
+If M=2
+Then
+"sigma1 kPa"?→A
+"sigma3 kPa"?→B
+"c kPa"?→C
+"T=tan(45+phi/2)"?→D
+B*D*D+2*C*D→F
+If A≥F
+Then
+"FAILURE"◢
+Else
+"SAFE"◢
+IfEnd
+IfEnd
+Goto 0

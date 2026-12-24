@@ -1,0 +1,37 @@
+'==============================================
+' SLOPE STABILITY  第5章 土坡稳定
+' SOIL MECHANICS
+' 1=无黏性土: K=tan(phi)/tan(beta)
+'   tan(phi),tan(beta) 用计算器算好输入
+' 2=黏性土平面滑动:
+'   K=(c*L+W*cos(beta)*tan(phi))/(W*sin(beta))
+'   cos(beta),sin(beta),tan(phi) 算好输入
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"1=SAND 2=CLAY"?→M
+If M=1
+Then
+"tan(phi)"?→A
+"tan(beta)"?→B
+A/B→K
+"K=":K◢
+IfEnd
+If M=2
+Then
+"c kPa"?→A
+"L m"?→B
+"W kN"?→C
+"cos(beta)"?→D
+"sin(beta)"?→E
+"tan(phi)"?→F
+(A*B+C*D*F)/(C*E)→K
+"K=":K◢
+IfEnd
+If K≥1
+Then
+"STABLE"◢
+Else
+"UNSTABLE"◢
+IfEnd
+Goto 0

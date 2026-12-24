@@ -1,0 +1,3 @@
+/mnt/c/Users/30353/Desktop/Casio-fx9860gii/addin-soil/build-fx/CMakeFiles/addin-soil.dir
+/mnt/c/Users/30353/Desktop/Casio-fx9860gii/addin-soil/build-fx/CMakeFiles/edit_cache.dir
+/mnt/c/Users/30353/Desktop/Casio-fx9860gii/addin-soil/build-fx/CMakeFiles/rebuild_cache.dir

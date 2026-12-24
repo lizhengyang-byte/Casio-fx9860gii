@@ -1,0 +1,36 @@
+'==============================================
+' BRICK  BRICK GRADE  GB/T5101  10/16
+' CIVIL MATERIALS  砖强度等级评定
+' 10 块: 平均 f_avg, 单块最小 f_min
+' f_avg>=fk 且 f_min>=0.8*fk -> PASS
+' 教学简化评定法
+'==============================================
+Lbl 0
+"BRICK GB/T5101"◢
+"STEP01 INPUT"◢
+"f_avg MPa"?→A
+"f_min MPa"?→B
+"fk grade MPa"?→C
+"STEP02 CHECK1"◢
+"f_avg>=fk ?"◢
+If A≥C
+Then "AVG OK"◢
+Else
+"AVG FAIL"◢
+IfEnd
+"STEP03 CHECK2"◢
+"f_min>=0.8*fk"◢
+0.8*C→D
+"RHS=":D◢
+If B≥D
+Then "MIN OK"◢
+Else
+"MIN FAIL"◢
+IfEnd
+"STEP04 VERDICT"◢
+If A≥C And B≥D
+Then "GRADE PASS"◢
+Else
+"GRADE FAIL"◢
+IfEnd
+Goto 0

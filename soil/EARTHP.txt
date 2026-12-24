@@ -1,0 +1,19 @@
+'==============================================
+' EARTH PRESSURE  第5章 朗肯土压力
+' SOIL MECHANICS
+' E=0.5*K*gamma*h^2  p0=K*gamma*h
+' K 系数手动查表/计算后输入:
+'   K0=1-sin(phi)   静止
+'   Ka=tan^2(45-phi/2) 主动
+'   Kp=tan^2(45+phi/2) 被动
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"K (K0/Ka/Kp)"?→K
+"gamma kN/m3"?→B
+"h m"?→C
+0.5*K*B*C*C→E
+K*B*C→D
+"E kN/m=":E◢
+"p0 kPa=":D◢
+Goto 0

@@ -1,9 +1,10 @@
-"""
+r"""
 casio_compile.py
 Casio fx-9860GII 程序编译 / 打包工具。支持：
 
   1. BASIC 文本源码  ->  g1r / g2r / g1m / g2m / g3m   （自己写的计算脚本）
   2. 已编译 SH 二进制 ->  g1a                            （高性能独立菜单工具 Add-in）
+  3. UTF-8 文本/公式 ->  g2e / g1e                      （e-Activity 活动文档）
 
 用法示例：
   # BASIC 脚本 -> 主存 / 存储内存程序（容器头已按公开逆向文档实现）
@@ -13,6 +14,9 @@ Casio fx-9860GII 程序编译 / 打包工具。支持：
 
   # 已用 fxSDK 编译出的原始二进制（objcopy -O binary）-> g1a
   python casio_compile.py addin.bin addin.g1a MENU --icon icon.pbm --version 01.00.0000
+
+  # e-Activity 文档（每行 = 一条 eActivity 行，支持 \frac \sqrt ^ _ 等标记）
+  python casio_compile.py notes.txt PHYS.g2e PHYS
 
   # 查看 / 校验文件头
   python casio_compile.py --dump myprog.g1m
@@ -28,17 +32,24 @@ Casio fx-9860GII 程序编译 / 打包工具。支持：
   1. BASIC token 码表已换成 Casio fx-9860G 真实 FONTCHARACTER 编码（来源 Cahute
      项目 chars.toml，并用真实 G1M 文件逐字节核对）：算术运算符 +-*÷、指令
      If/Then/Else/IfEnd/For/To/Step/Next/While/WhileEnd、Lbl/Goto、逻辑
-     And/Or/Not、函数 Int/Intg/Frac 均已覆盖。未收录的指令（矩阵/绘图等）会
-     退化为 ASCII 文本，真机上可能出错。
-  2. 程序正文结构 = 8 字节密码 + 2 字节保留 + token 正文（行尾 0x0D，末行 0x00）。
-     个别 FA-124 导出的文件在末行 0x00 后还带 2 字节尾部（疑似校验），本工具不
-     生成；按 Cahute 解码逻辑该尾部非必需，计算器应能接受。
+     And/Or/Not、函数 Int/Intg/Frac 均已覆盖。⚠️ Abs( 与 RndFix( 的 token
+     未经真机验证、已从码表移除（会按非法标识符拦截）：需要四舍五入请用
+     Int(100*X+0.5)/100，需要绝对值/差值请用 Or 判断（如 Q>0.2 Or Q<-0.2）。
+     未收录的指令（矩阵/绘图等）会退化为 ASCII 文本，真机上可能出错。
+  2. 程序正文结构 = 8 字节密码 + 2 字节保留 + token 正文（行尾 0x0D，末行 0x00），
+     正文按 4 字节对齐补 0x00（正文长度 ≡ 2 mod 4，即整体数据块为 4 的倍数），
+     与真实 G1M 文件（含空程序样本）一致。
   3. g1m/g1r/g2m/g2r 类型字节统一为 0x31（MCS 内存文件，SimonLothar 文档 + 真实
      样本证实）；g3m=0x75。g2m 与 g1m 的区别仅在于是否含 SETUP/Alpha 存储组，
      对单个 BASIC 程序两者字节相同。
   4. g1a 只做「打包」（头 + 图标 + 已编译的 SH3/SH4 机器码），不含 C→SH 交叉编译；
      交叉编译请使用 fxSDK（gcc-sh3/sh4）。g1a 不可由 BASIC 文本直接生成。
-  5. 仅供学习研究，不能替代 BIDE / FA-124 / 官方工具。
+  5. g2e/g1e 是 e-Activity「文本/公式文档」，不是 BASIC 程序：输入为 UTF-8 文本，
+     每行一条，行内空格【保留】（与 BASIC 路径相反）；支持 \frac \sqrt ^ _ \note
+     等标记与常用数学符号（希腊字母、∇ ∂ ∞ ≤ ≥ ≠ × ÷ ° ¹²³ 等）。容器与公式编码
+     按 EactMaker 官方输出逆向（来源 navarroaxel/casio-eactgen-py，码表 Cahute
+     chars.toml），但字符集只收录常用子集，未收录的 Unicode 会报错。
+  6. 仅供学习研究，不能替代 BIDE / FA-124 / 官方工具。
 """
 
 import sys
@@ -57,6 +68,7 @@ import datetime
 #   g1m / g1r / g2m / g2r = 0x31   （fx-9860G 系 MCS 内存文件，SimonLothar 文档 + 真实样本）
 #   g3m = 0x75                     （fx-CG/Prizm）
 #   g1a = 0xF3                     （fx-9860G add-in）
+#   g1e / g2e = 0x49               （e-Activity 活动文档，见下方 eActivity 章节）
 MCS_TYPE = {
     "g1m": 0x31, "g1r": 0x31,
     "g2m": 0x31, "g2r": 0x31,
@@ -139,6 +151,10 @@ BASIC_TOKEN_MAP = {
     "Int(":     b"\xA6\x28",   # Int 取整（截断）+ 左括号
     "Intg(":    b"\xDE\x28",   # Intg 最大整数
     "Frac(":    b"\xB6\x28",   # Frac 小数部分
+    # ⚠️ 数学函数 sin/cos/tan/ln/log/arctan/e^ 已移除：token 未经真机验证，真机会报
+    # Syntax Error（2026-12 真机实测确认）。需要三角函数/对数时由使用者在机上算好值再输入。
+    # ⚠️ Abs( / RndFix( 也已移除：同上原因。
+    # 需要四舍五入用 Int(100*X+0.5)/100；需要差值判断用 Q>0.2 Or Q<-0.2。
     # 逻辑运算（0x7Fxx 双字节）
     "And":      b"\x7F\xB0",
     "Or":       b"\x7F\xB1",
@@ -164,6 +180,49 @@ BASIC_CHAR_MAP = {
 
 # 关键字按长度降序排好，供最长匹配使用
 _SORTED_TOKENS = sorted(BASIC_TOKEN_MAP, key=len, reverse=True)
+
+# 纯字母关键字（函数名去掉左括号）。这些多字母标识符是合法命令/函数，不是变量。
+_LETTER_KEYWORDS = {kw.rstrip("(") for kw in BASIC_TOKEN_MAP}
+
+
+def check_variable_names(source_text: str):
+    """扫描 BASIC 源码，找出非法的多字母标识符（返回 [(行号, 标识符), ...]）。
+
+    Casio fx-9860G BASIC 硬约束（官方手册）：
+      - 变量只能是单字母 A-Z（r/θ 不能作变量名）
+      - Goto/Lbl 标签只能是数字 0-9 或单字母 A-Z
+    因此 M4、M236、a4、A4、Mx 这类多字母名真机必报 Syntax Error。
+    本函数跳过字符串（引号内）与注释（' 之后），收集「以字母开头、长度>1、
+    且不是已支持关键字/函数」的标识符。隐式乘法（如 1.15A=1.15×A、100I=100×I）
+    以数字开头，属于合法写法，不拦。
+    """
+    problems = []
+    text = source_text.replace("\r\n", "\n").replace("\r", "\n")
+    for lineno, line in enumerate(text.split("\n"), 1):
+        in_string = False
+        i, n = 0, len(line)
+        while i < n:
+            ch = line[i]
+            if ch == '"':
+                in_string = not in_string
+                i += 1
+                continue
+            if not in_string and ch == "'":
+                break  # 注释到行尾，全部跳过
+            if not in_string and ch.isalnum():
+                j = i
+                while j < n and line[j].isalnum():
+                    j += 1
+                word = line[i:j]
+                # 只把「以字母开头的多字符串」判为非法标识符（M4、Mx、a4 等）。
+                # 以数字开头的串是隐式乘法（1.15A=1.15×A、100I=100×I），合法，不拦。
+                if (len(word) > 1 and word[0].isalpha()
+                        and word not in _LETTER_KEYWORDS):
+                    problems.append((lineno, word))
+                i = j
+            else:
+                i += 1
+    return problems
 
 
 def tokenize_line(line: str) -> bytes:
@@ -230,6 +289,89 @@ def tokenize_line(line: str) -> bytes:
     return bytes(out)
 
 
+def _split_else_if(lines):
+    """把「Else If ...」拆成「Else」+「If ...」两行。
+
+    Casio 真机里 Else 是行首关键字、必须独占一行；若其后接 If 分支，If 要另起一行
+    （真实 G1M 文件从无 ``Else If ...`` 同行的写法）。这里在 token 化前把 C 风格的
+    ``Else If 条件 Then`` 拆成 Else / If 条件 / Then 三行——其中行尾的 Then 仍由
+    _split_trailing_then 拆。字符串内、注释内的 Else / If 不动。
+    """
+    out = []
+    for line in lines:
+        in_string = False
+        split_at = -1
+        i, n = 0, len(line)
+        while i < n:
+            ch = line[i]
+            if ch == '"':
+                in_string = not in_string
+                i += 1
+                continue
+            if not in_string and ch == "'":
+                break  # 注释到行尾，Else/If 不算关键字
+            if not in_string and line.startswith("Else", i):
+                j = i + 4
+                if (i == 0 or not line[i - 1].isalnum()) and (j == n or not line[j].isalnum()):
+                    # Else 后紧跟的 If 才是要拆的分支关键字
+                    k = j
+                    while k < n and line[k] == " ":
+                        k += 1
+                    if line.startswith("If", k):
+                        k2 = k + 2
+                        if k2 == n or not line[k2].isalnum():
+                            split_at = k  # 在 If 之前切分
+                            break
+            i += 1
+        if split_at >= 0:
+            head = line[:split_at].rstrip()
+            if head:
+                out.append(head)
+            out.append(line[split_at:])
+        else:
+            out.append(line)
+    return out
+
+
+def _split_trailing_then(lines):
+    """把「行尾的 Then」拆成独立一行（Casio 真机要求 Then/Else 位于行首）。
+
+    真实 G1M 文件里从未出现 ``If <条件> Then`` 这种 Then 跟在条件行末的写法
+    （9 个真实样本共 0 处），一律是 ``If <条件>`` 换行 ``Then``（Then 独占一行，
+    或接首个语句；见 SUDOKU/CONNECT4/SHOWKEY）。若源码用 C 风格 ``If ... Then``，
+    真机会把 ``If <条件> Then`` 当单行 If（Then 后无语句），其后的 IfEnd 就变成
+    无匹配的 Syntax Error。因此这里在 token 化前把行尾 Then 拆到下一行；
+    字符串内 / 注释内的 Then 不动。
+    """
+    out = []
+    for line in lines:
+        in_string = False
+        i, n = 0, len(line)
+        last_then = -1
+        while i < n:
+            ch = line[i]
+            if ch == '"':
+                in_string = not in_string
+                i += 1
+                continue
+            if not in_string and ch == "'":
+                break  # 注释到行尾，Then 不算关键字
+            if not in_string and line.startswith("Then", i):
+                j = i + 4
+                if (i == 0 or not line[i - 1].isalnum()) and (j == n or not line[j].isalnum()):
+                    last_then = i
+            i += 1
+        # 仅当 Then 是行末最后一个非空白 token 时才拆（单行 If ... Then 语句不拆）
+        if last_then >= 0 and line[last_then:].rstrip() == "Then":
+            head = line[:last_then].rstrip()
+            if head:
+                out.append(head)
+            out.append("Then")
+        else:
+            out.append(line)
+    return out
+
+
 def encode_program(source_text: str, password: str = "") -> bytes:
     """把整个 BASIC 源码编码为 g1m 程序正文（含密码头）。
 
@@ -238,9 +380,20 @@ def encode_program(source_text: str, password: str = "") -> bytes:
       0x08  2 字节  保留（0x00 0x00）
       0x0A  ...     程序正文：每行 token + 换行 0x0D，最后一行以 0x00 结尾
     """
+    problems = check_variable_names(source_text)
+    if problems:
+        detail = "；".join(f"第{ln}行 {w!r}" for ln, w in problems)
+        raise ValueError(
+            "检测到非法的多字母标识符（Casio 变量/标签只能是单字母 A-Z 或数字 0-9）："
+            + detail
+            + "。请改用单字母变量 A-Z（数据多用 List 1-26）。"
+        )
+
     lines = source_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     while lines and lines[-1] == "":     # 去掉末尾空行
         lines.pop()
+    lines = _split_else_if(lines)        # Else If -> Else + If 各占一行（Casio 真机要求）
+    lines = _split_trailing_then(lines)  # 行尾 Then 移到下一行行首
 
     body = bytearray()
     if lines:
@@ -249,6 +402,13 @@ def encode_program(source_text: str, password: str = "") -> bytes:
             body.append(0x0D if i < len(lines) - 1 else 0x00)  # 末行用 0x00 收尾
     else:
         body.append(0x00)                # 空程序：仅一个终止符
+
+    # 4 字节对齐：真实 G1M 文件的正文字节数恒满足 len(body) ≡ 2 (mod 4)，
+    # 等价于「8 密码 + 2 保留 + 正文」总长是 4 的倍数（主存按 4 字节对齐）。
+    # 空程序样本正文 = 00 00，非空样本在末行 0x00 后还有 1~3 个填充字节（FA-124
+    # 留的垃圾，如 "BO"/"RBO"，解码器在 0x00 即停止、无视其值），此处用 0x00 填充。
+    while len(body) % 4 != 2:
+        body.append(0x00)
 
     pw = password.encode("ascii", "replace")[:8].ljust(8, b"\x00")
     return pw + b"\x00\x00" + bytes(body)
@@ -390,6 +550,408 @@ def build_g1a(name, code, icon=None, internal=None, version="01.00.0000", date=N
 
 
 # ======================================================================
+# e-Activity 文档 -> g2e / g1e
+# ======================================================================
+# e-Activity（.g2e / .g1e）是 fx-9860G 系的「活动文档」：文本 + 公式，在计算器
+# eActivity 主菜单里打开。g1e 与 g2e 字节结构完全相同，仅扩展名不同（.g2e 是
+# GII/GIII 原生格式，作为默认更安全）。
+#
+# 容器布局（0x00..0x67 固定前缀 + @EACT/EACT1 分区 + 目录 + 单元），以及公式的
+# FONTCHARACTER 编码，均按 EactMaker 官方输出逆向并逐字节核对（实现来源
+# navarroaxel/casio-eactgen-py，码表来自 Cahute 项目 chars.toml）。
+#
+# 输入：UTF-8 文本文件，每行 = 一条 eActivity 行。行内空格【保留】（与 BASIC 路径
+# 不同，eActivity 文本里的空格是有意义内容）。支持轻量 LaTeX 风格标记：
+#   \frac{a}{b}     堆叠分式           \sqrt{x}            平方根
+#   \abs{x}         绝对值             \int{a}{b}{c}       积分
+#   \log{a}{b}      log 底 a 真数 b    \sum{a}{b}{c}{d}    求和
+#   \mat{a&b}{c&d}  矩阵               \diff{a}{b} 微分
+#   \note{标题}{正文} 便签条            ^2 / ^{n+1}        上标
+#   _v / _{12}      下标(仅数字/字母/+/-)   \nabla \alpha ...  LaTeX 符号名
+#   ∇ ∂ ∞ ≤ ≥ ≠ × ÷ ° ¹ ² ³ 希腊字母 … 直接输入 Unicode
+
+EACT_TYPE = 0x49                    # e-Activity 文件类型标识（非取反值）
+_EACT_FORMATS = ("g2e", "g1e")
+
+# eActivity 固定 0x00..0x67 前缀（EactMaker 输出，逐字节核对；大小/校验字段由
+# _eact_fix_header 回填，其余字节恒定）。
+_EACT_PREFIX = bytes.fromhex(
+    "aaacbdaf90889a8db6ffefffefff0000"   # 0x00 签名(取反) + 类型 + control
+    "00000000000000000000000000000000"   # 0x10 ~filesize + 0x14 字节（后填）
+    "00000000000000380001020002020201"   # 0x20 filesize(后填) + 0x24=38 + 常量
+    "000000001000142a3f02c00000002830"   # 0x30 常量
+    "00000000010201010103010101010101"   # 0x40 常量
+    "01010101010100000000000000000000"   # 0x50 常量
+    "0000000000000000"                   # 0x60 常量
+)
+
+# --- 编码：Unicode（+ 轻量标记） -> FONTCHARACTER 字节 ----------------------
+# 单字节码 + 双字节码（0x7F/0xE5/0xE6/0xE7 引导）。ASCII 0x20-0x7E 直接透传
+# （见 _eact_char），因此此表只收录非 ASCII 字符。
+EACT_CHAR_MAP = {
+    # 希腊字母（9860 双字节区；Σ 后有 0xE552 空位、ς 插在 σ 与 τ 之间，故不连续）
+    "Α": 0xE540, "Β": 0xE541, "Γ": 0xE542, "Δ": 0xE543, "Ε": 0xE544,
+    "Ζ": 0xE545, "Η": 0xE546, "Θ": 0xE547, "Ι": 0xE548, "Κ": 0xE549,
+    "Λ": 0xE54A, "Μ": 0xE54B, "Ν": 0xE54C, "Ξ": 0xE54D, "Ο": 0xE54E,
+    "Π": 0xE54F, "Ρ": 0xE550, "Σ": 0xE551, "Τ": 0xE553, "Υ": 0xE554,
+    "Φ": 0xE555, "Χ": 0xE556, "Ψ": 0xE557, "Ω": 0xE558,
+    "α": 0xE640, "β": 0xE641, "γ": 0xE642, "δ": 0xE643, "ε": 0xE644,
+    "ζ": 0xE645, "η": 0xE646, "θ": 0xE647, "ι": 0xE648, "κ": 0xE649,
+    "λ": 0xE64A, "μ": 0xE64B, "ν": 0xE64C, "ξ": 0xE64D, "ο": 0xE64E,
+    "π": 0xE64F, "ρ": 0xE650, "σ": 0xE651, "ς": 0xE652, "τ": 0xE653,
+    "υ": 0xE654, "φ": 0xE655, "χ": 0xE656, "ψ": 0xE657, "ω": 0xE658,
+    # 数学符号
+    "∂": 0xE6B9, "∇": 0xE6DA, "▽": 0xE6DA, "∞": 0x7F53, "ℇ": 0xE5B0,
+    "∫": 0xE6BB, "√": 0x86, "≈": 0xE6B1, "·": 0xE5A7,
+    "×": 0xA9, "÷": 0xB9, "≤": 0x10, "≥": 0x12, "≠": 0x11, "°": 0x9C,
+    "⇒": 0x13,
+    # 上标字面字形（¹ ² ³；更高次幂请用 ^ 标记）
+    "¹": 0xE5C1, "²": 0xE5C2, "³": 0xE5C3,
+}
+
+# EactMaker 对个别字符用「非表默认」码：ASCII 的 + 用加法运算符码 0x89（而非 0x2B）。
+EACT_OVERRIDE = {"+": 0x89}
+
+# LaTeX 风格符号名 -> Unicode（先替换，再走 EACT_CHAR_MAP 编码）
+EACT_LATEX = {
+    r"\nabla": "∇", r"\del": "∇", r"\partial": "∂",
+    r"\alpha": "α", r"\beta": "β", r"\gamma": "γ", r"\delta": "δ",
+    r"\epsilon": "ε", r"\varepsilon": "ε", r"\zeta": "ζ", r"\eta": "η",
+    r"\theta": "θ", r"\iota": "ι", r"\kappa": "κ", r"\lambda": "λ",
+    r"\mu": "μ", r"\nu": "ν", r"\xi": "ξ", r"\pi": "π", r"\rho": "ρ",
+    r"\sigma": "σ", r"\tau": "τ", r"\phi": "φ", r"\chi": "χ",
+    r"\psi": "ψ", r"\omega": "ω",
+    r"\Gamma": "Γ", r"\Delta": "Δ", r"\Theta": "Θ", r"\Lambda": "Λ",
+    r"\Pi": "Π", r"\Sigma": "Σ", r"\Phi": "Φ", r"\Omega": "Ω",
+    r"\bolde;": "ℇ", r"\infty": "∞", r"\times": "×",
+    r"\div": "÷", r"\le": "≤", r"\ge": "≥", r"\ne": "≠", r"\degree": "°",
+}
+
+# 无 Unicode 单字形（或合成序列）的 Casio 专有字形：直接 -> FONTCHARACTER 码。
+# 按最长优先匹配，避免 \subs0; 被当作裸 \。
+EACT_RAW_SEQ = [
+    ("\\subs0;", 0xE5CD), ("\\subs1;", 0xE5CE), ("\\subs2;", 0xE5CF),
+    ("\\supr3;", 0xE5DF), ("\\s10;", 0xB5), ("\\sE;", 0x0F),
+    ("\\nvB;", 0xE5B5), ("\\nvR;", 0xE5A1), ("\\nvL;", 0xE5B7),
+    ("\\nvEq;", 0xE5B8), ("\\nvLt;", 0xE5B9), ("\\nvGt;", 0xE5BA),
+    ("\\nvLE;", 0xE5BB), ("\\nvGE;", 0xE5BC),
+    ("\\boldP;", 0xE5B1), ("\\boldr;", 0xE5B2), ("\\boldX;", 0xE5B3),
+    ("\\boldY;", 0xE5B4), ("\\serifr;", 0xCD), ("\\lgComma;", 0xE5BD),
+    ("x̅", 0xC2), ("y̅", 0xC3), ("x̂", 0xCB), ("ŷ", 0xCC),
+    ("p̂", 0x7FC7), ("⁻¹", 0xE5CA), ("ŷ", 0xCC),
+]
+
+# 自然显示（natural display）结构码
+_POWER = 0xA8                    # Power（^）
+_SUP_OPEN, _SUP_CLOSE = 0x1A, 0x1B
+_GROUP_OPEN, _GROUP_CLOSE = 0x1A, 0x1B
+_FRAC_PREFIX = [0xBB, 0x1D]
+_FRAC_SUFFIX = [0x1E]
+_SQRT = 0x86
+
+# Unicode 粗分数字形 -> (分子, 分母)
+_VULGAR = {
+    "½": ("1", "2"), "⅓": ("1", "3"), "⅔": ("2", "3"),
+    "¼": ("1", "4"), "¾": ("3", "4"), "⅕": ("1", "5"), "⅖": ("2", "5"),
+    "⅗": ("3", "5"), "⅘": ("4", "5"), "⅙": ("1", "6"), "⅚": ("5", "6"),
+    "⅛": ("1", "8"), "⅜": ("3", "8"), "⅝": ("5", "8"), "⅞": ("7", "8"),
+    "⅐": ("1", "7"), "⅑": ("1", "9"), "⅒": ("1", "10"),
+}
+
+# \note 便签条：嵌套 @RUNMAT/TEXT1 子容器（类型 0x06 单元）的固定模板片段，
+# 从真实 EactMaker 输出逐字节捕获。
+_NOTE_PREFIX16 = b"\x40\x45\x41\x43\x54" + bytes(8) + b"\x0a\x00\x00"
+_NOTE_NESTED_HEADER = bytes.fromhex(
+    "0000003800010200020002000000000000001c2a"
+    "3f02c00000002830000000000101020101010301010101010101010101010100"
+    "00000000000000000000000000000000")
+_NOTE_RUNMAT = bytes.fromhex("405255 4e4d415400".replace(" ", "")) + bytes.fromhex("00000001")
+_NOTE_TEXT1 = bytes.fromhex("5445585431000000") + bytes.fromhex("00000014")
+_NOTE_ITEM = bytes.fromhex("d4000003" "00000001" "8100000c" "00000000")
+
+
+def _eact_push(out, code):
+    out += ([code >> 8, code & 0xFF] if code > 0xFF else [code])
+
+
+def _eact_read_group(text, i):
+    """text[i] 必须是 '{'；返回 (组内文本, 闭括号后下标)，支持 {} 嵌套。"""
+    assert text[i] == "{"
+    depth = 0
+    for j in range(i, len(text)):
+        if text[j] == "{":
+            depth += 1
+        elif text[j] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[i + 1:j], j + 1
+    raise ValueError("标记里的 { } 不配对")
+
+
+def _eact_subscript(text, out):
+    """下标：数字 -> 0xE5(D0+d)，+/- -> 0xE5DB/DC，字母 -> 0xE7|ord。
+
+    FONTCHARACTER 只有数字、+、-、大小写字母有独立下标字形；小数点 '.' 等
+    ASCII 标点若被硬塞进 0xE7 引导字节，真机会显示成 "[lbf]" 之类的占位符，
+    故此处显式报错（下标里不能写小数）。"""
+    for ch in text:
+        if ch.isdigit():
+            out += [0xE5, 0xD0 + int(ch)]
+        elif ch in "+-":
+            out += [0xE5, 0xDB if ch == "+" else 0xDC]
+        elif ch.isalpha() and ord(ch) < 0x80:
+            out += [0xE7, ord(ch)]
+        else:
+            raise ValueError(f"该字符没有下标形式：{ch!r}（下标仅支持数字、+、-、大小写字母）")
+
+
+def _eact_fraction(num, den, out):
+    r"""堆叠分式：BB 1D [1A num 1B][1A den 1B] 1E（½ 等粗分数字形与 \frac 共用）。"""
+    out += _FRAC_PREFIX
+    out += [_GROUP_OPEN] + _eact_run(num) + [_GROUP_CLOSE]
+    out += [_GROUP_OPEN] + _eact_run(den) + [_GROUP_CLOSE]
+    out += _FRAC_SUFFIX
+
+
+def _eact_char(ch, out):
+    """单个字符 -> FONTCHARACTER 字节（ASCII 透传；符号走 EACT_CHAR_MAP）。"""
+    if ch in _VULGAR:
+        num, den = _VULGAR[ch]
+        _eact_fraction(num, den, out)
+        return
+    if ch in EACT_OVERRIDE:
+        _eact_push(out, EACT_OVERRIDE[ch])
+        return
+    o = ord(ch)
+    if 0x20 <= o <= 0x7E:
+        code = o
+    elif ch in EACT_CHAR_MAP:
+        code = EACT_CHAR_MAP[ch]
+    else:
+        raise ValueError(f"无 CASIO 映射：U+{o:04X} {ch!r}")
+    _eact_push(out, code)
+
+
+def _eact_run(text):
+    r"""解析标记文本 -> 字节列表（递归，处理 \frac \sqrt \int ^ _ 等）。"""
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        raw = next(((seq, code) for seq, code in EACT_RAW_SEQ if text.startswith(seq, i)), None)
+        if raw is not None:
+            _eact_push(out, raw[1])
+            i += len(raw[0])
+            continue
+        if text.startswith(r"\frac{", i):
+            num, j = _eact_read_group(text, i + 5)
+            if j >= n or text[j] != "{":
+                raise ValueError(r"\frac{a}{b} 需要第二个 {..} 组")
+            den, i = _eact_read_group(text, j)
+            _eact_fraction(num, den, out)
+            continue
+        if text.startswith(r"\sqrt{", i):
+            body, i = _eact_read_group(text, i + 5)
+            out += [_SQRT, 0x1D, _GROUP_OPEN] + _eact_run(body) + [_GROUP_CLOSE]
+            out += _FRAC_SUFFIX
+            continue
+        if text.startswith(r"\int{", i):
+            a, j = _eact_read_group(text, i + 4)
+            b, j = _eact_read_group(text, j)
+            c, i = _eact_read_group(text, j)
+            out += [0x8D, _GROUP_OPEN]
+            out += _eact_run(c) + [0x1C]
+            out += _eact_run(b) + [0x1C]
+            out += _eact_run(a) + [_GROUP_CLOSE]
+            continue
+        if text.startswith(r"\abs{", i):
+            body, i = _eact_read_group(text, i + 4)
+            out += [0x97, 0x1D, _GROUP_OPEN] + _eact_run(body) + [_GROUP_CLOSE, 0x1E]
+            continue
+        if text.startswith(r"\log{", i):
+            a, j = _eact_read_group(text, i + 4)
+            b, i = _eact_read_group(text, j)
+            out += [0x7F, 0x85, _GROUP_OPEN] + _eact_run(a)
+            out += [0x1C] + _eact_run(b) + [_GROUP_CLOSE]
+            continue
+        if text.startswith(r"\diff2{", i):
+            a, j = _eact_read_group(text, i + 6)
+            b, i = _eact_read_group(text, j)
+            out += [0x7F, 0x27, _GROUP_OPEN] + _eact_run(a)
+            out += [0x1C] + _eact_run(b) + [_GROUP_CLOSE]
+            continue
+        if text.startswith(r"\diff{", i):
+            a, j = _eact_read_group(text, i + 5)
+            b, i = _eact_read_group(text, j)
+            out += [0x7F, 0x26, _GROUP_OPEN] + _eact_run(a)
+            out += [0x1C] + _eact_run(b) + [_GROUP_CLOSE]
+            continue
+        if text.startswith(r"\sum{", i):
+            count, j = _eact_read_group(text, i + 4)
+            var, j = _eact_read_group(text, j)
+            start, j = _eact_read_group(text, j)
+            expr, i = _eact_read_group(text, j)
+            out += [0x7F, 0x29, _GROUP_OPEN] + _eact_run(expr)
+            out += [0x1C] + _eact_run(var)
+            out += [0x1C] + _eact_run(start)
+            out += [0x1C] + _eact_run(count) + [_GROUP_CLOSE]
+            continue
+        if text.startswith(r"\mat{", i):
+            rows = []
+            j = i + 4
+            while j < len(text) and text[j] == "{":
+                r, j = _eact_read_group(text, j)
+                rows.append(r)
+            i = j
+            out += [0x7F, 0x5D, 0xA4]
+            for r in rows:
+                out += [0xA4]
+                for ci, cell in enumerate(r.split("&")):
+                    if ci:
+                        out += [0x1C]
+                    out += _eact_run(cell)
+                out += [0xB4]
+            out += [0xB4]
+            continue
+        ch = text[i]
+        if ch == "^":
+            if i + 1 >= n:
+                raise ValueError("^ 后缺少上标")
+            if text[i + 1:i + 2] == "{":
+                body, i = _eact_read_group(text, i + 1)
+            else:
+                body, i = text[i + 1:i + 2], i + 2
+            out.append(_POWER)
+            out += [_SUP_OPEN] + _eact_run(body) + [_SUP_CLOSE]
+            continue
+        if ch == "_":
+            if i + 1 >= n:
+                raise ValueError("_ 后缺少下标")
+            if text[i + 1:i + 2] == "{":
+                body, i = _eact_read_group(text, i + 1)
+            else:
+                body, i = text[i + 1:i + 2], i + 2
+            _eact_subscript(body, out)
+            continue
+        _eact_char(ch, out)
+        i += 1
+    return out
+
+
+def _eact_encode(text):
+    """Unicode 文本 + 标记 -> FONTCHARACTER 字节。"""
+    for k, v in sorted(EACT_LATEX.items(), key=lambda kv: -len(kv[0])):
+        text = text.replace(k, v)
+    return bytes(_eact_run(text))
+
+
+def _eact_encode_line(line):
+    r"""编码一条 eActivity 行，返回 (单元字节, 是否便签)。\note{标题}{正文} 为便签。"""
+    if line.startswith(r"\note{"):
+        title, j = _eact_read_group(line, 5)
+        body, _ = _eact_read_group(line, j)
+        if body == "":
+            print(f"警告：\\note{{{title}}}{{}} 正文为空——EactMaker 不会生成空便签，"
+                  f"请给它一些内容。", file=sys.stderr)
+        return _eact_note_content(_eact_encode(title), _eact_encode(body)), True
+    return _eact_encode(line), False
+
+
+def _eact_pad4(n):
+    return (4 - n % 4) % 4
+
+
+def _eact_note_content(title_bytes, body_bytes):
+    r"""构造 \note 单元内容（类型 0x06）。build_eact 负责整体 4 字节对齐。"""
+    tr = title_bytes + b"\x00"
+    tr += b"\x00" * _eact_pad4(len(tr))
+    body_cell_len = len(body_bytes) + 1 + _eact_pad4(len(body_bytes) + 1)
+    rm = 0x20 + body_cell_len
+    tx = rm - 0x14
+    content = (_NOTE_PREFIX16 + tr + b"\xab\xcd\xef\x89" + b"\x00\x00\x00\x00"
+               + _NOTE_NESTED_HEADER
+               + _NOTE_RUNMAT + rm.to_bytes(4, "big")
+               + _NOTE_TEXT1 + tx.to_bytes(4, "big")
+               + _NOTE_ITEM + body_bytes)
+    plen = len(content) + 1
+    plen += _eact_pad4(plen) + 4
+    mark = 16 + len(tr)
+    outsz = plen - (mark + 8)
+    return content[:mark + 4] + outsz.to_bytes(4, "big") + content[mark + 8:]
+
+
+def _eact_fix_header(buf):
+    """回填标准头大小/校验字段（在 _EACT_PREFIX 基础上修正，与真实样本一致）。"""
+    b = bytearray(buf)
+    size = len(b)
+    b[0x20:0x24] = size.to_bytes(4, "big")
+    b[0x10:0x14] = ((~size) & 0xFFFFFFFF).to_bytes(4, "big")
+    b[0x0E] = (~(size + 0x41)) & 0xFF
+    b[0x0F] = 0xFE
+    b[0x14] = (0x147 - size) & 0xFF
+    return bytes(b)
+
+
+def build_eact(title, lines_bytes, note_flags=None):
+    """把 eActivity 各行的已编码字节组装成 .g2e/.g1e 文件（与 EactMaker 输出一致）。
+
+    布局：
+      0x00..0x67  固定前缀（_EACT_PREFIX）；大小/校验由 _eact_fix_header 回填
+      0x68..0x77  '@EACT' 条目：name8 + 00000001 + u32(filesize-0x78)
+      0x78..0x87  'EACT1' 条目：name8 + 00000014 + u32(filesize-0x8C)
+      0x88..0x8B  d4 00 00 66
+      0x8C..0x8F  u32(单元数) = 行数 + 1（标题横幅占一行）
+      0x90..      目录：每条 4 字节 = 类型 + u24(相对 0x8C 的偏移)
+      +4          00 00 00 00
+      内容：      横幅（======TITLE======），之后每行一个单元，连续存放。
+                  标题单元 0x07；文本行 0x81；便签 0x06。单元 = 内容 + 0x00，
+                  补齐到 4 字节边界（便签额外再加 4 个 0x00）。
+    """
+    BASE = 0x8C
+    n = len(lines_bytes) + 1
+    note_flags = note_flags or [False] * len(lines_bytes)
+
+    def pad_cell(content, is_note):
+        blob = bytes(content) + b"\x00"
+        blob += b"\x00" * _eact_pad4(len(blob))
+        if is_note:
+            blob += b"\x00\x00\x00\x00"
+        return blob
+
+    title8 = title.encode("ascii", "replace").decode("ascii")[:8].ljust(8)
+    banner = ("=" * 6 + title8 + "=" * 7).encode("ascii")
+    cells = [(0x07, banner)] + [
+        (0x06 if note_flags[k] else 0x81, lines_bytes[k])
+        for k in range(len(lines_bytes))
+    ]
+
+    content_start = 0x90 + 4 * n + 4
+    directory = bytearray()
+    content = bytearray()
+    pos = content_start
+    for typ, c in cells:
+        rel = pos - BASE
+        directory += bytes([typ, (rel >> 16) & 0xFF, (rel >> 8) & 0xFF, rel & 0xFF])
+        blob = pad_cell(c, typ == 0x06)
+        content += blob
+        pos += len(blob)
+
+    body = bytearray()
+    body += b"\x40\x45\x41\x43\x54\x00\x00\x00" + b"\x00\x00\x00\x01" + b"\x00\x00\x00\x00"  # @EACT
+    body += b"\x45\x41\x43\x54\x31\x00\x00\x00" + b"\x00\x00\x00\x14" + b"\x00\x00\x00\x00"  # EACT1
+    body += b"\xd4\x00\x00\x66" + n.to_bytes(4, "big")
+    body += directory
+    body += b"\x00\x00\x00\x00"
+    body += content
+
+    out = bytearray(_EACT_PREFIX + body)
+    size = len(out)
+    out[0x74:0x78] = (size - 0x78).to_bytes(4, "big")
+    out[0x84:0x88] = (size - 0x8C).to_bytes(4, "big")
+    return _eact_fix_header(bytes(out))
+
+
+# ======================================================================
 # 查看 / 校验
 # ======================================================================
 def dump_file(path):
@@ -409,7 +971,7 @@ def dump_file(path):
 
     print(f"文件: {path}  ({len(data)} 字节)")
     print(f"  magic(还原) : {magic!r}")
-    print(f"  类型标识    : 0x{mcs_type:02X}   (g1m/g2m=31 g3m=75 g1a=F3)")
+    print(f"  类型标识    : 0x{mcs_type:02X}   (g1m/g2m=31 g3m=75 g1a=F3 g1e/g2e=49)")
     print(f"  文件大小    : {size_be1}  (实际 {len(data)})")
     print(f"  control1/2  : 0x{control1:02X} / 0x{control2:02X}")
     print(f"  校验(0x16)  : 0x{checksum:04X}")
@@ -435,6 +997,17 @@ def dump_file(path):
             print(f"  版本        : {version}")
             print(f"  构建日期    : {date}")
             print(f"  机器码大小  : {len(data) - G1A_HEADER_SIZE} 字节")
+    elif mcs_type == 0x49:
+        title = "?"
+        n = 0
+        if len(data) >= 0x90:
+            n = struct.unpack(">I", data[0x8C:0x90])[0]
+        t = data.find(b"======")
+        if t >= 0:
+            title = data[t + 6:t + 14].split(b"=", 1)[0].decode("ascii", "replace")
+        print(f"  e-Activity 标题 : {title}")
+        print(f"  单元数(含横幅)  : {n}")
+        print(f"  正文行数        : {n - 1 if n else 0}")
     else:
         print("  (未知类型)")
 
@@ -532,10 +1105,20 @@ def main(argv):
 
     if fmt in _MCS_FORMATS:
         text = open(source, "r", encoding="utf-8").read()
-        program_data = encode_program(text)
+        try:
+            program_data = encode_program(text)
+        except ValueError as e:
+            print(f"编译失败：{e}", file=sys.stderr)
+            return 1
         data = build_basic(name, program_data, fmt)
         open(output, "wb").write(data)
         print(f"已生成 {output}  [{fmt.upper()} 程序：{name}，正文 {len(program_data)} 字节]")
+        if fmt in ("g1r", "g2r"):
+            print(f"[!] {fmt} 仅供 FA-124 读取，fx-9860GII 计算器本身不导入；"
+                  f"要传到计算器请用 .g1m/.g2m。", file=sys.stderr)
+        elif fmt == "g3m":
+            print("[!] g3m 是 fx-CG/Prizm 格式（类型 0x75），fx-9860GII 无法导入。",
+                  file=sys.stderr)
 
     elif fmt == "g1a":
         code = open(source, "rb").read()
@@ -547,9 +1130,19 @@ def main(argv):
         open(output, "wb").write(data)
         print(f"已生成 {output}  [g1a Add-in：{name}，机器码 {len(code)} 字节]")
 
+    elif fmt in _EACT_FORMATS:
+        text = open(source, "r", encoding="utf-8").read()
+        lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        while lines and lines[-1].strip() == "":     # 去掉末尾空行
+            lines.pop()
+        pairs = [_eact_encode_line(ln) for ln in lines]
+        data = build_eact(name, [p[0] for p in pairs], [p[1] for p in pairs])
+        open(output, "wb").write(data)
+        print(f"已生成 {output}  [e-Activity：{name}，{len(pairs)} 行，{len(data)} 字节]")
+
     else:
         print(f"不支持的输出格式：.{fmt}")
-        print("支持的输出：g1m / g2m / g3m / g1r / g2r / g1a")
+        print("支持的输出：g1m / g2m / g3m / g1r / g2r / g1a / g2e / g1e")
         return 1
     return 0
 

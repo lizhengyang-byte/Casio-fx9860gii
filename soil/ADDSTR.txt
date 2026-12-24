@@ -1,0 +1,27 @@
+'==============================================
+' ADDITIONAL STRESS  第2章 地基附加应力
+' SOIL MECHANICS
+' 1=Boussinesq集中力: sig=3P*z^3/(2*pi*R^5)
+'    R=sqrt(r*r+z*z) 用计算器sqrt键算好输入
+'    pi 用 3.14159
+' 2=矩形角点法: sig=ALPHAc*p0 (ALPHAc查表)
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"1=BOUSS 2=CORN"?→C
+If C=1
+Then
+"P kN"?→P
+"z m"?→Z
+"R m (sqrt r2+z2)"?→R
+3*P*Z*Z*Z/(2*3.14159*R*R*R*R*R)→S
+"SIGMA z kPa=":S◢
+IfEnd
+If C=2
+Then
+"ALPHA c"?→A
+"p0 kPa"?→P
+A*P→S
+"SIGMA z kPa=":S◢
+IfEnd
+Goto 0

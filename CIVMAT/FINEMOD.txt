@@ -1,0 +1,184 @@
+'==============================================
+' FINEMOD  SAND FINENESS MODULUS  GB/T14684
+' CIVIL MATERIALS  01/16  VER 2.0
+' 计算书: 分计->累计->通过率->损失->Mx
+' 平行试验完整重算 公式->代入->结果
+'==============================================
+Lbl 0
+"==== FINEMOD GB/T14684 ===="◢
+"STEP01 INPUT"◢
+"M0 SPECIMEN(g)"?→A
+"m4.75(g)"?→B
+"m2.36(g)"?→C
+"m1.18(g)"?→D
+"m0.60(g)"?→E
+"m0.30(g)"?→F
+"m0.15(g)"?→G
+"m PAN(g)"?→H
+B+C+D+E+F+G+H→I
+If A=0
+Then
+"M0=0 ERROR"◢
+Goto 0
+IfEnd
+If I=0
+Then
+"SUM RET=0 ERROR"◢
+Goto 0
+IfEnd
+"****"◢
+"STEP02 RETAIN a%"◢
+"a%=m/M0*100"◢
+B/A*100→K
+Int(10K+0.5)/10→K
+"a4.75=":K◢
+C/A*100→L
+Int(10L+0.5)/10→L
+"a2.36=":L◢
+D/A*100→M
+Int(10M+0.5)/10→M
+"a1.18=":M◢
+E/A*100→N
+Int(10N+0.5)/10→N
+"a0.60=":N◢
+F/A*100→O
+Int(10O+0.5)/10→O
+"a0.30=":O◢
+G/A*100→P
+Int(10P+0.5)/10→P
+"a0.15=":P◢
+"****"◢
+"STEP03 CUM A%"◢
+"Ai=SUM a"◢
+"A4.75=":K◢
+K+L→Q
+"A2.36=":Q◢
+Q+M→R
+"A1.18=":R◢
+R+N→S
+"A0.60=":S◢
+S+O→T
+"A0.30=":T◢
+T+P→U
+"A0.15=":U◢
+"****"◢
+"STEP04 PASS P%"◢
+"P%=100-A%"◢
+100-K→J
+"P4.75=":J◢
+100-Q→J
+"P2.36=":J◢
+100-R→J
+"P1.18=":J◢
+100-S→J
+"P0.60=":J◢
+100-T→J
+"P0.30=":J◢
+100-U→J
+"P0.15=":J◢
+"****"◢
+"STEP05 LOSS CHECK"◢
+"L=(M0-SUM)/M0*100"◢
+A-I→V
+V/A*100→V
+If V<0
+Then -1*V→V
+IfEnd
+Int(10V+0.5)/10→V
+"LOSS=":V:" %"◢
+If V≤1
+Then "LOSS<=1% OK"◢
+Else
+"LOSS>1% RECHECK"◢
+IfEnd
+"****"◢
+"STEP06 Mx"◢
+"Mx=(A2.36+A1.18+A0.60"◢
+"+A0.30+A0.15-5*A4.75)"◢
+"/(100-A4.75)"◢
+Q+R+S+T+U-5K→W
+100-K→X
+"NUM=":W◢
+"DEN=":X◢
+If X=0
+Then
+"ERR A4.75=100"◢
+Goto 0
+IfEnd
+W/X→Y
+Int(100Y+0.5)/100→Y
+"Mx=":Y◢
+"CLASS"◢
+If Y≥3.1
+Then "COARSE SAND"◢
+IfEnd
+If Y<3.1 And Y≥2.3
+Then "MEDIUM SAND"◢
+IfEnd
+If Y<2.3 And Y≥1.6
+Then "FINE SAND"◢
+IfEnd
+If Y<1.6 And Y≥0.7
+Then "VERY FINE"◢
+IfEnd
+If Y<0.7
+Then "ABNORMAL"◢
+IfEnd
+"****"◢
+"STEP07 PARALLEL"◢
+"1=Y 0=N"?→Z
+If Z=1
+Then
+"m4.75(2)"?→B
+"m2.36(2)"?→C
+"m1.18(2)"?→D
+"m0.60(2)"?→E
+"m0.30(2)"?→F
+"m0.15(2)"?→G
+B+C+D+E+F+G→I
+If I=0
+Then
+"SUM2=0 ERROR"◢
+Goto 0
+IfEnd
+"a%=m/M0*100"◢
+B/A*100→K
+C/A*100→L
+D/A*100→M
+E/A*100→N
+F/A*100→O
+G/A*100→P
+"Ai=SUM a"◢
+K+L→Q
+Q+M→R
+R+N→S
+S+O→T
+T+P→U
+Q+R+S+T+U-5K→W
+100-K→X
+If X=0
+Then
+"ERR A4.75=100"◢
+Goto 0
+IfEnd
+W/X→V
+Int(100V+0.5)/100→V
+"MX2=":V◢
+"AVG=(Mx+Mx2)/2"◢
+(Y+V)/2→W
+Int(100W+0.5)/100→W
+"AVG=":W◢
+"DIFF=|Mx-Mx2|"◢
+Y-V→T
+If T<0
+Then -1*T→T
+IfEnd
+"DIFF=":T◢
+If T≤0.2
+Then "DIFF<=0.2 OK"◢
+Else
+"DIFF>0.2 RETEST"◢
+IfEnd
+IfEnd
+"==== END EXE=RERUN ===="◢
+Goto 0

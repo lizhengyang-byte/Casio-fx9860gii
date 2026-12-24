@@ -1,0 +1,35 @@
+'==============================================
+' CEMQUAL  CEMENT GRADE CHECK  GB175  05/16
+' CIVIL MATERIALS  水泥强度等级评定
+' 输入 28d 实测: 抗压平均/抗折平均
+' 与等级值比较: 抗压>=fk 抗折>=fkz
+' 教学简化: 平均值法评定
+'==============================================
+Lbl 0
+"CEMENT GRADE GB175"◢
+"STEP01 INPUT"◢
+"fk grade MPa"?→A
+"fcm press avg"?→B
+"fz flex avg"?→C
+"fkz flex std"?→D
+"STEP02 PRESS CHECK"◢
+"fcm>=fk ?"◢
+If B≥A
+Then "PRESS OK"◢
+Else
+"PRESS FAIL"◢
+IfEnd
+"STEP03 FLEX CHECK"◢
+"fz>=fkz ?"◢
+If C≥D
+Then "FLEX OK"◢
+Else
+"FLEX FAIL"◢
+IfEnd
+"STEP04 VERDICT"◢
+If B≥A And C≥D
+Then "GRADE PASS"◢
+Else
+"GRADE FAIL"◢
+IfEnd
+Goto 0

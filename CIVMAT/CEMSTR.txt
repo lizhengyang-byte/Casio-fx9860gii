@@ -1,0 +1,79 @@
+'==============================================
+' CEMSTR  CEMENT STRENGTH  JGJ55  04/16
+' CIVIL MATERIALS
+' 1=fce=gc*fce,g (gc 0=auto)
+' 2=W/B=aa*fce/(fcu0+aa*ab*fce)
+' 3=fcu=aa*fce(C/W-ab)  C/W=1/(W/B)
+' 碎石 aa=0.53 ab=0.20 卵石 0.49 0.13
+'==============================================
+Lbl 0
+"1=FCE 2=W/B 3=FCU"?→M
+If M=1
+Then
+"STEP01 FCE=GC*FCEG"◢
+"FCEG MPa"?→A
+"GC 0=AUTO"?→B
+If B=0
+Then
+If A=32.5
+Then 1.12→B
+IfEnd
+If A=42.5
+Then 1.16→B
+IfEnd
+If A=52.5
+Then 1.10→B
+IfEnd
+If B=0
+Then 1→B
+IfEnd
+"GC AUTO=":B◢
+IfEnd
+A*B→C
+"FCE=":C:" MPa"◢
+IfEnd
+If M=2
+Then
+"STEP01 FCE MPa"?→A
+"STEP02 FCU0 MPa"?→B
+"AGG 1=CRU 2=PEB"?→L
+If L=1
+Then
+0.53→G
+0.20→H
+Else
+0.49→G
+0.13→H
+IfEnd
+"STEP03 W/B=AA*FCE/"◢
+"(FCU0+AA*AB*FCE)"◢
+G*A→X
+B+G*H*A→Y
+"NUM=":X◢
+"DEN=":Y◢
+X/Y→C
+Int(100*C+0.5)/100→C
+"W/B=":C◢
+IfEnd
+If M=3
+Then
+"STEP01 FCE MPa"?→A
+"STEP02 W/B"?→B
+"AGG 1=CRU 2=PEB"?→L
+If L=1
+Then
+0.53→G
+0.20→H
+Else
+0.49→G
+0.13→H
+IfEnd
+"STEP03 FCU=AA*FCE*"◢
+"(C/W-AB)"◢
+1/B→X
+"STEP04 C/W=":X◢
+G*A*(X-H)→C
+Int(10*C+0.5)/10→C
+"FCU=":C:" MPa"◢
+IfEnd
+Goto 0

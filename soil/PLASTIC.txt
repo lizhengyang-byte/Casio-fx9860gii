@@ -1,0 +1,42 @@
+'==============================================
+' ATTERBERG LIMITS  GB/T 50123
+' SOIL MECHANICS
+' Input: liquid limit wL%, plastic limit wP%,
+'        natural water content w%
+' Output: Ip, IL, state
+' Ip=wL-wP  IL=(w-wP)/Ip
+' IL<=0 HARD  0~0.25 STIFF  0.25~0.75 PLASTIC
+' 0.75~1 SOFT  >1 FLOW
+' A=wL B=wP C=w D=Ip E=IL
+'==============================================
+Lbl 0
+"wL %"?→A
+"wP %"?→B
+"w %"?→C
+A-B→D
+(C-B)/D→E
+Int(10*D+0.5)/10→D
+Int(100*E+0.5)/100→E
+"Ip=":D◢
+"IL=":E◢
+If E≤0
+Then
+"STATE: HARD"◢
+IfEnd
+If E>0 And E≤0.25
+Then
+"STATE: STIFF"◢
+IfEnd
+If E>0.25 And E≤0.75
+Then
+"STATE: PLASTIC"◢
+IfEnd
+If E>0.75 And E≤1
+Then
+"STATE: SOFT"◢
+IfEnd
+If E>1
+Then
+"STATE: FLOW"◢
+IfEnd
+Goto 0

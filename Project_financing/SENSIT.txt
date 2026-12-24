@@ -1,0 +1,27 @@
+'==============================================
+' SENSIT  SENSITIVITY  第3章 敏感性分析
+' ENGINEERING ECONOMICS
+' 单因素敏感度系数:
+' SAF=(dA/A)/(dF/F)
+' dA/A=(NPV1-NPV0)/NPV0
+' dF/F=变量变化率 x (小数)
+' 比较 |SAF|: 大者敏感
+'==============================================
+Lbl 0
+"NPV0 base"?→A
+"NPV1 changed"?→B
+"x change (dec)"?→C
+(B-A)/A→D
+D/C→F
+Int(1000*F+0.5)/1000→F
+"SAF=(dA/A)/(dF/F)"◢
+"SAF=":F◢
+If F<0
+Then
+-1*F→G
+"|SAF|=":G◢
+Else
+"|SAF|=":F◢
+IfEnd
+"BIG |SAF|=SENSITIVE"◢
+Goto 0

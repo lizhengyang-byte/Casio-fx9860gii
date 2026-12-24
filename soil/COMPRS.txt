@@ -1,0 +1,30 @@
+'==============================================
+' COMPRESSIBILITY  GB/T 50123
+' SOIL MECHANICS
+' Input: e1,e2 at pressure p1,p2 (MPa)
+' a=(e1-e2)/(p2-p1)  Es=(1+e1)/a
+' Cc=(e1-e2)/(log p2-log p1)
+' log(p2/p1) 用计算器 log 键算好后手动输入
+' 只用基本语句(无函数/无For循环)
+'==============================================
+Lbl 0
+"e1"?→A
+"e2"?→B
+"p1 MPa"?→C
+"p2 MPa"?→D
+If C=D
+Then
+"p1=p2 ERROR"◢
+Goto 0
+IfEnd
+(A-B)/(D-C)→E
+(1+A)/E→F
+"LOG(p2/p1)"?→L
+(A-B)/L→G
+Int(1000*E+0.5)/1000→E
+Int(10*F+0.5)/10→F
+Int(1000*G+0.5)/1000→G
+"a 1/MPa=":E◢
+"Es MPa=":F◢
+"Cc=":G◢
+Goto 0

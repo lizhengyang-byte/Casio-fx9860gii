@@ -1,0 +1,46 @@
+'==============================================
+' SITEMIX  SITE MIX CORRECTION  07/16
+' CIVIL MATERIALS  施工配合比换算
+' 已知实验室配合比 C:S:G:W (kg/m3)
+' 砂含水 a% 石含水 b%
+' S'=S(1+a/100)  G'=G(1+b/100)
+' W'=W-S*a/100-G*b/100
+' 每盘用量按水泥量比例折
+'==============================================
+Lbl 0
+"SITE MIX"◢
+"STEP01 INPUT LAB"◢
+"C kg/m3"?→A
+"S kg/m3"?→B
+"G kg/m3"?→C
+"W kg/m3"?→D
+"STEP02 MOISTURE"◢
+"SAND W%"?→E
+"STONE W%"?→F
+"STEP03 S WET"◢
+"S'=S(1+W/100)"◢
+B*(1+E/100)→G
+Int(10*G+0.5)/10→G
+"S'=":G◢
+"STEP04 G WET"◢
+"G'=G(1+W/100)"◢
+C*(1+F/100)→H
+Int(10*H+0.5)/10→H
+"G'=":H◢
+"STEP05 W ADD"◢
+"W'=W-S*SW/100"◢
+"-G*GW/100"◢
+D-B*E/100-C*F/100→I
+Int(10*I+0.5)/10→I
+"W'=":I◢
+"STEP06 TABLE"◢
+"C=":A:" S'=":G◢
+"G'=":H:" W'=":I◢
+"STEP07 PER BATCH"◢
+"C per batch"?→J
+"K=Cbatch/C"◢
+J/A→K
+"S=":Int(10*K*G+0.5)/10◢
+"G=":Int(10*K*H+0.5)/10◢
+"W=":Int(10*K*I+0.5)/10◢
+Goto 0

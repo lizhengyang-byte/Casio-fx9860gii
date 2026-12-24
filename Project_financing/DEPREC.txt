@@ -1,0 +1,56 @@
+'==============================================
+' DEPREC  DEPRECIATION  第5章 折旧
+' ENGINEERING ECONOMICS
+' 1=直线法: D=(P-S)/N
+' 2=年数总和: Dt=(P-S)(N-t+1)/[N(N+1)/2]
+' 3=双倍余额递减: Dt=2/N*BV
+'   最后两年改直线 (BV-S)/2
+'==============================================
+Lbl 0
+"1=SL 2=SYD 3=DDB"?→M
+"P cost"?→P
+"S salvage"?→S
+"N life"?→N
+If M=1
+Then
+(P-S)/N→D
+Int(100*D+0.5)/100→D
+"D=(P-S)/N=":D◢
+1/N*100→E
+Int(100*E+0.5)/100→E
+"r%=1/N=":E◢
+IfEnd
+If M=2
+Then
+"t year"?→T
+N*(N+1)/2→U
+(P-S)*(N-T+1)/U→D
+Int(100*D+0.5)/100→D
+"Dt=(P-S)(N-t+1)/"◢
+"[N(N+1)/2]=":D◢
+IfEnd
+If M=3
+Then
+"t year"?→T
+P→B
+2/N→R
+0→E
+Lbl 1
+E+1→E
+If E≥N-1
+Then
+(B-S)/2→D
+Else
+B*R→D
+IfEnd
+B-D→B
+If E<T
+Then Goto 1
+IfEnd
+Int(100*D+0.5)/100→D
+Int(100*B+0.5)/100→B
+"Dt=2/N*BV=":D◢
+"BV end=":B◢
+"LAST 2 YR SWITCH SL"◢
+IfEnd
+Goto 0

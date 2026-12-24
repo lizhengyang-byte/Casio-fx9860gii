@@ -1,0 +1,46 @@
+'==============================================
+' NETPV  NET PRESENT VALUE  第2章 净现值
+' ENGINEERING ECONOMICS
+' NPV=SUM(NCFt/(1+i)^t)-I0
+' 折现系数逐年循环乘法
+' 计算书+计算表:
+'   逐年输出 T NCF DF PV SUM
+'   最后 NPV 与判定
+' I0 不含在 NCF 里时输入;
+' 若 NCF0 已含投资, I0 输 0
+'==============================================
+Lbl 0
+"i (decimal)"?→A
+"n years"?→B
+"I0 invest"?→C
+1/(1+A)→D
+1→E
+0→S
+0→T
+Lbl 1
+T+1→T
+E*D→E
+Int(10000*E+0.5)/10000→E
+"NCF t"?→F
+F*E→G
+Int(100*G+0.5)/100→G
+S+G→S
+Int(100*S+0.5)/100→S
+"TABLE ROW:"◢
+"T=":T◢
+"NCF=":F◢
+"DF(P/F)=":E◢
+"PV=":G◢
+"SUM=":S◢
+If T<B
+Then Goto 1
+IfEnd
+S-C→H
+Int(100*H+0.5)/100→H
+"NPV=SUM-I0=":H◢
+If H≥0
+Then "NPV>=0 ACCEPT"◢
+Else
+"NPV<0 REJECT"◢
+IfEnd
+Goto 0

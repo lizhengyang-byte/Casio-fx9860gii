@@ -1,0 +1,33 @@
+'==============================================
+' BASE PRESSURE  第2章 基底压力+附加压力
+' SOIL MECHANICS
+' 1=center: p=(F+G)/A
+' 2=ecc:    p=(F+G)/A +/- 6M/(b*l*l)
+' then: p0=p-gamma*d  (基底附加压力)
+'==============================================
+Lbl 0
+"1=CENTER 2=ECC"?→C
+"F kN"?→F
+"G kN"?→G
+"A m2"?→A
+(F+G)/A→P
+If C=1
+Then
+"p kPa=":P◢
+IfEnd
+If C=2
+Then
+"M kN.m"?→M
+"b m"?→B
+"l m"?→L
+6*M/(B*L*L)→Q
+P+Q→R
+P-Q→S
+"p max kPa=":R◢
+"p min kPa=":S◢
+IfEnd
+"GAMMA kN/m3"?→H
+"DEPTH m"?→D
+P-H*D→E
+"p0 kPa=":E◢
+Goto 0

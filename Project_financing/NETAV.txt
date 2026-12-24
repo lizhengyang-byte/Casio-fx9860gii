@@ -1,0 +1,44 @@
+'==============================================
+' NETAV  NET ANNUAL VALUE  第2章 净年值
+' ENGINEERING ECONOMICS
+' 1=NAV=NPV(A/P,i,n)
+' 2=费用年值 AC=PC(A/P,i,n)+年运行费
+' A/P 系数循环乘法算出
+'==============================================
+Lbl 0
+"1=NAV 2=AC"?→M
+"i (decimal)"?→A
+"n years"?→B
+1+A→C
+1→D
+0→E
+Lbl 1
+D*C→D
+E+1→E
+If E<B
+Then Goto 1
+IfEnd
+A*D/(D-1)→K
+Int(10000*K+0.5)/10000→K
+"A/P=":K◢
+If M=1
+Then
+"NPV (from NETPV)"?→F
+F*K→G
+Int(100*G+0.5)/100→G
+"NAV=NPV(A/P)=":G◢
+If G≥0
+Then "NAV>=0 ACCEPT"◢
+Else
+"NAV<0 REJECT"◢
+IfEnd
+IfEnd
+If M=2
+Then
+"PC present cost"?→F
+"oper. cost/yr"?→H
+F*K+H→G
+Int(100*G+0.5)/100→G
+"AC=PC(A/P)+C=":G◢
+IfEnd
+Goto 0

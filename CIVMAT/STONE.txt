@@ -1,0 +1,38 @@
+'==============================================
+' STONE  STONE GRADE  12/16
+' CIVIL MATERIALS  石材强度等级评定
+' 饱和抗压 f -> MU 等级
+' MU100>=100 MU80>=80 MU60>=60
+' MU50>=50 MU40>=40 MU30>=30
+' MU20>=20  <20 不合格
+'==============================================
+Lbl 0
+"STONE GRADE"◢
+"STEP01 INPUT"◢
+"f sat MPa"?→A
+"STEP02 GRADE"◢
+If A≥100
+Then "MU100"◢
+IfEnd
+If A<100 And A≥80
+Then "MU80"◢
+IfEnd
+If A<80 And A≥60
+Then "MU60"◢
+IfEnd
+If A<60 And A≥50
+Then "MU50"◢
+IfEnd
+If A<50 And A≥40
+Then "MU40"◢
+IfEnd
+If A<40 And A≥30
+Then "MU30"◢
+IfEnd
+If A<30 And A≥20
+Then "MU20"◢
+IfEnd
+If A<20
+Then "BELOW MU20 FAIL"◢
+IfEnd
+Goto 0

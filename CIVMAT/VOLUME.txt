@@ -1,0 +1,47 @@
+'==============================================
+' VOLUME VOLUME METHOD CHECK  16/16
+' CIVIL MATERIALS  体积法校核
+' V=MC/RC+MS/RS+MG/RG+MW/1000
+'   +VA/100 (VA 含气量%)
+' V≈1 校核通过
+' 反算表观密度 RHO0=SUM m/(1-VA/100)
+'==============================================
+Lbl 0
+"1=CHECK 2=RHO0"?→M
+"STEP01 INPUT"◢
+"Mc kg"?→A
+"Rc kg/m3"?→B
+"Ms kg"?→C
+"Rs kg/m3"?→D
+"Mg kg"?→E
+"Rg kg/m3"?→F
+"Mw kg"?→G
+"VA air % 0=1"?→H
+If H=0
+Then 1→H
+IfEnd
+"STEP02 V SUM"◢
+"V=MC/RC+MS/RS+"◢
+"MG/RG+MW/1000+VA/100"◢
+A/B+C/D+E/F+G/1000+H/100→I
+Int(10000*I+0.5)/10000→I
+"V=":I◢
+If M=1
+Then
+"STEP03 VERDICT"◢
+If I>0.995 And I<1.005
+Then "V≈1 OK"◢
+Else
+"V≠1 CHECK INPUT"◢
+IfEnd
+IfEnd
+If M=2
+Then
+"STEP03 RHO0=SUM/(1-VA)"◢
+A+C+E+G→J
+"SUM m=":J◢
+J/(1-H/100)→K
+Int(10*K+0.5)/10→K
+"RHO0=":K:" kg/m3"◢
+IfEnd
+Goto 0
